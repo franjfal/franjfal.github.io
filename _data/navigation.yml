@@ -8,6 +8,8 @@ main_es:
         url: /investigacion/
       - title: "Formalizaciones en Lean"
         url: /research/lean/
+      - title: "Congresos"
+        url: /investigacion/congresos/
   - title: "Libros"
     url: /Libros/MatExp/
     sublinks:
@@ -39,6 +41,8 @@ main_en:
         url: /research/
       - title: "Lean formalizations"
         url: /research/lean/
+      - title: "Conferences"
+        url: /research/conferences/
   - title: "Books"
     url: /books/experimental-mathematics/
     sublinks:
