@@ -46,7 +46,19 @@
     const pairs = Math.max(1, Math.floor(association / 2));
     const policeGroups = Math.ceil(police / 4);
     const pg = Array.from({ length: policeGroups }, (_, k) => Math.floor(police / policeGroups) + (k < police % policeGroups ? 1 : 0));
-    return { students: n, association, pairs, trio: association % 2 === 1 && association > 2, cinema, police, policeGroups, policeSizes: pg };
+    const trio = association % 2 === 1 && association > 2;
+    // the Association's paper goes by group (ESTANDAR_WEB_ACTIVIDADES.md, 5.1): two pairs share one dossier and one complaint
+    const units = Array.from({ length: pairs }, (_, k) => (trio && k === pairs - 1 ? 3 : 2));
+    const assocGroups = Math.ceil(pairs / 2);
+    const assocSizes = Array.from({ length: assocGroups }, (_, k) => units[2 * k] + (units[2 * k + 1] || 0));
+    return { students: n, association, pairs, trio, assocGroups, assocSizes, cinema, police, policeGroups, policeSizes: pg };
+  }
+  /** The Association's working units in words: "6 parejas y un trío", "1 pareja", "un trío". */
+  function pairsText(r) {
+    const k = r.trio ? r.pairs - 1 : r.pairs;
+    const pairs = k ? t(`${k} ${k > 1 ? "parejas" : "pareja"}`, `${k} ${k > 1 ? "pairs" : "pair"}`) : "";
+    if (!r.trio) return pairs;
+    return pairs ? t(`${pairs} y un trío`, `${pairs} and a trio`) : t("un trío", "a trio");
   }
   /** Suggested cuts for the Association's pairs: the first is the complaint's own prototype, the rest spread over the domain. */
   function suggestedCuts(d) {
@@ -77,45 +89,45 @@
     { id: "slides", n: "00", slides: true, title: t("Presentación del caso", "Case presentation"), description: t("Diapositivas 16:9 que se proyectan en el lanzamiento y en la clase de cierre.", "16:9 slides projected at the launch and in the closing class."),
       count: () => 0,
       print: () => ({ who: t("Se proyecta en el lanzamiento y en la clase de cierre", "Projected at the launch and in the closing class"), copies: t("Ninguna (sin proyector, 1 por equipo: 3)", "None (without a projector, 1 per team: 3)"), how: t("Apaisada 16:9, en color", "Landscape 16:9, in colour"), when: t("Lanzamiento y clase de cierre", "Launch and closing class") }) },
-    { id: "advert", n: "01", title: t("Campaña publicitaria de la empresa", "Company advertising campaign"), description: t("El anuncio que contiene la afirmación de capacidad máxima.", "The advertisement containing the maximum-capacity claim."),
+    { id: "advert", n: "01", to: t("Cine y cada grupo de consultoría · 1 por grupo", "Cinema and each consultancy group · 1 per group"), title: t("Campaña publicitaria de la empresa", "Company advertising campaign"), description: t("El anuncio que contiene la afirmación de capacidad máxima.", "The advertisement containing the maximum-capacity claim."),
       count: (d) => 1 + d.room.policeGroups,
       print: (d, p) => ({ who: t("Equipo del cine y consultoría policial", "Cinema team and police consultancy"), copies: t(`${1 + d.room.policeGroups} (1 para el cine y 1 por grupo de consultores)`, `${1 + d.room.policeGroups} (1 for the cinema and 1 per consultancy group)`), how: `${sides(p)}; ${t("en color (es un cartel)", "in colour (it is a poster)")}`, when: AT_LAUNCH }) },
-    { id: "complaint", n: "02", title: t("Reclamación registrada ante la Oficina de Consumo", "Complaint filed with the Consumer Affairs Office"), description: t("Expediente de entrada con hechos, petición, mediciones y anexo de pruebas.", "Registered case file with facts, request, measurements, and evidence annex."),
-      count: (d) => d.room.pairs + d.room.policeGroups,
-      print: (d, p) => ({ who: t("Asociación de Consumidores; consultoría policial en la fase 2", "Consumer Association; police consultancy in phase 2"), copies: t(`${d.room.pairs + d.room.policeGroups} (1 por pareja de la Asociación y ${d.room.policeGroups} aparte para la policía)`, `${d.room.pairs + d.room.policeGroups} (1 per Association pair and ${d.room.policeGroups} separately for the police)`), how: `${sides(p)}; ${t("color opcional (sellos)", "colour optional (stamps)")}`, when: t("Asociación: lanzamiento. Policía: transición a la fase 2, no antes", "Association: launch. Police: transition to phase 2, not before") }) },
-    { id: "patent", n: "03", title: t("Expediente de patente ficticia", "Fictional patent file"), description: t("Informe docente de la solución óptima, con memoria, reivindicaciones y plano de corte y plegado.", "Teaching report on the optimal solution, with specification, claims, and cut-and-fold plan."),
+    { id: "complaint", n: "02", to: t("Asociación y consultoría (fase 2) · 1 por grupo", "Association and consultancy (phase 2) · 1 per group"), title: t("Reclamación registrada ante la Oficina de Consumo", "Complaint filed with the Consumer Affairs Office"), description: t("Expediente de entrada con hechos, petición, mediciones y anexo de pruebas.", "Registered case file with facts, request, measurements, and evidence annex."),
+      count: (d) => d.room.assocGroups + d.room.policeGroups,
+      print: (d, p) => ({ who: t("Asociación de Consumidores; consultoría policial en la fase 2", "Consumer Association; police consultancy in phase 2"), copies: t(`${d.room.assocGroups + d.room.policeGroups} (1 por grupo de la Asociación y ${d.room.policeGroups} aparte para la policía)`, `${d.room.assocGroups + d.room.policeGroups} (1 per Association group and ${d.room.policeGroups} separately for the police)`), how: `${sides(p)}; ${t("color opcional (sellos)", "colour optional (stamps)")}`, when: t("Asociación: lanzamiento. Policía: transición a la fase 2, no antes", "Association: launch. Police: transition to phase 2, not before") }) },
+    { id: "patent", n: "03", to: t("Cine y consultoría (fase 2) · 1 por grupo", "Cinema and consultancy (phase 2) · 1 per group"), title: t("Expediente de patente ficticia", "Fictional patent file"), description: t("Informe docente de la solución óptima, con memoria, reivindicaciones y plano de corte y plegado.", "Teaching report on the optimal solution, with specification, claims, and cut-and-fold plan."),
       count: (d) => 1 + d.room.policeGroups,
       print: (d, p) => ({ who: t("Equipo del cine; consultoría policial en la fase 2", "Cinema team; police consultancy in phase 2"), copies: t(`${1 + d.room.policeGroups} (1 para el cine y ${d.room.policeGroups} aparte para la policía)`, `${1 + d.room.policeGroups} (1 for the cinema and ${d.room.policeGroups} separately for the police)`), how: `${sides(p)}; ${t("color opcional (sellos)", "colour optional (stamps)")}`, when: t("Cine: lanzamiento. Policía: transición a la fase 2, no antes", "Cinema: launch. Police: transition to phase 2, not before") }) },
-    { id: "measurement", n: "10", title: t("Dossier de la Asociación de Consumidores", "Consumer Association dossier"), description: t("Construcción de prototipos, tabla de volúmenes y preparación de la prueba empírica.", "Prototype construction, volume table, and preparation of the empirical test."),
-      count: (d) => d.room.pairs,
-      print: (d, p) => ({ who: t("Asociación de Consumidores", "Consumer Association"), copies: t(`${d.room.pairs} (1 por pareja)`, `${d.room.pairs} (1 per pair)`), how: `${sides(p)}; ${BW}`, when: AT_LAUNCH }) },
-    { id: "investigation", n: "11", title: t("Dossier del equipo del cine", "Cinema team dossier"), description: t("Instrucciones de fabricación y control de calidad de las cajas óptimas.", "Instructions for building and quality-checking the optimal boxes."),
+    { id: "measurement", n: "10", to: t("Cada grupo de la Asociación · 1 por grupo", "Each Association group · 1 per group"), title: t("Dossier de la Asociación de Consumidores", "Consumer Association dossier"), description: t("Construcción de prototipos, tabla de volúmenes y preparación de la prueba empírica.", "Prototype construction, volume table, and preparation of the empirical test."),
+      count: (d) => d.room.assocGroups,
+      print: (d, p) => ({ who: t("Asociación de Consumidores", "Consumer Association"), copies: t(`${d.room.assocGroups} (1 por grupo de dos parejas)`, `${d.room.assocGroups} (1 per group of two pairs)`), how: `${sides(p)}; ${BW}`, when: AT_LAUNCH }) },
+    { id: "investigation", n: "11", to: t("Equipo del cine · 1 por equipo", "Cinema team · 1 per team"), title: t("Dossier del equipo del cine", "Cinema team dossier"), description: t("Instrucciones de fabricación y control de calidad de las cajas óptimas.", "Instructions for building and quality-checking the optimal boxes."),
       count: () => 1,
       print: (d, p) => ({ who: t("Equipo del cine", "Cinema team"), copies: t("1 para el equipo", "1 for the team"), how: `${sides(p)}; ${BW}`, when: AT_LAUNCH }) },
-    { id: "police", n: "12", title: t("Dossier de consultoría técnico-forense de la policía", "Police technical-forensic consultancy dossier"), description: t("Investigación matemática independiente y emisión del dictamen final sobre el posible fraude.", "Independent mathematical investigation and final opinion on the alleged fraud."),
+    { id: "police", n: "12", to: t("Cada grupo de consultoría · 1 por grupo", "Each consultancy group · 1 per group"), title: t("Dossier de consultoría técnico-forense de la policía", "Police technical-forensic consultancy dossier"), description: t("Investigación matemática independiente y emisión del dictamen final sobre el posible fraude.", "Independent mathematical investigation and final opinion on the alleged fraud."),
       count: (d) => d.room.policeGroups,
       print: (d, p) => ({ who: t("Consultoría técnico-forense de la policía", "Police technical-forensic consultancy"), copies: t(`${d.room.policeGroups} (1 por grupo de consultores)`, `${d.room.policeGroups} (1 per consultancy group)`), how: `${sides(p)}; ${BW}`, when: AT_LAUNCH }) },
-    { id: "template", n: "13", template: true, title: t("Plantilla óptima a tamaño real", "Full-size optimal template"), description: t("Página PDF del tamaño exacto de la hoja, con los recortes y los pliegues de la caja óptima.", "A PDF page matching the exact sheet size, with the cuts and folds of the optimal box."),
+    { id: "template", n: "13", to: t("Equipo del cine · 1 por caja", "Cinema team · 1 per box"), template: true, title: t("Plantilla óptima a tamaño real", "Full-size optimal template"), description: t("Página PDF del tamaño exacto de la hoja, con los recortes y los pliegues de la caja óptima.", "A PDF page matching the exact sheet size, with the cuts and folds of the optimal box."),
       count: () => 0,
       print: (d) => ({ who: t("Equipo del cine: una caja en cada copia", "Cinema team: one box on each copy"), copies: t(`${d.room.cinema} (1 por caja del cine), en las hojas de la caja`, `${d.room.cinema} (1 per cinema box), on the box sheets`), how: t(`En hojas de ${fmt(d.L, 1)} × ${fmt(d.W, 1)} mm, al 100 %, sin «ajustar a la página»; una cara; en color si es posible`, `On ${fmt(d.L, 1)} × ${fmt(d.W, 1)} mm sheets, at 100%, without “fit to page”; one side; in colour if possible`), when: t("Clase de cierre, al empezar la fase 1", "Closing class, at the start of phase 1") }) },
-    { id: "check", n: "20", title: t("Comprobación individual", "Individual check"), description: t("Cuatro preguntas para cada estudiante al final de la clase de cierre.", "Four questions for each student at the end of the closing class."),
+    { id: "check", n: "20", to: t("Cada estudiante · 1 por estudiante", "Every student · 1 per student"), title: t("Comprobación individual", "Individual check"), description: t("Cuatro preguntas para cada estudiante al final de la clase de cierre.", "Four questions for each student at the end of the closing class."),
       count: (d) => d.room.students,
-      print: (d, p) => ({ who: t("Cada estudiante", "Every student"), copies: t(`${d.room.students} (1 por estudiante)`, `${d.room.students} (1 per student)`), how: `${sides(p)}; ${BW}`, when: t("Final de la clase de cierre (o en casa)", "End of the closing class (or at home)") }) },
+      print: (d, p) => ({ who: t("Cada estudiante", "Every student"), copies: t(`${d.room.students} (1 por estudiante; o se proyecta y se responde en una hoja en blanco)`, `${d.room.students} (1 per student; or project it and answer on a blank sheet)`), how: `${sides(p)}; ${BW}`, when: t("Final de la clase de cierre (o en casa)", "End of the closing class (or at home)") }) },
     { id: "teacher", n: "90", teacher: true, title: t("Solución y guía del profesorado", "Teacher solution and guide"), description: t("Cálculo completo para el tamaño seleccionado, verificación y sugerencias didácticas.", "Full calculation for the selected size, verification, and teaching notes."),
       count: () => 0,
       print: (d, p) => ({ who: t("Solo para ti", "For you only"), copies: "1", how: `${sides(p)}; ${BW}`, when: t("Antes del lanzamiento; no circula", "Before the launch; it does not circulate") }) }
   ];
   const BUNDLES = [
-    { id: "consumers", label: t("Asociación de Consumidores", "Consumer Association"), docs: ["complaint", "measurement"],
-      use: (d) => t(`${d.room.pairs} copias, 1 por pareja de la Asociación, en el lanzamiento`, `${d.room.pairs} copies, 1 per Association pair, at the launch`) },
-    { id: "cinema", label: t("Equipo del cine", "Cinema team"), docs: ["advert", "patent", "investigation"],
+    { id: "consumers", label: t("Asociación de Consumidores", "Consumer Association"), to: t("Cada grupo de la Asociación · 1 por grupo", "Each Association group · 1 per group"), docs: ["complaint", "measurement"],
+      use: (d) => t(`${d.room.assocGroups} ${d.room.assocGroups > 1 ? "copias" : "copia"}, 1 por grupo de la Asociación (dos parejas), en el lanzamiento`, `${d.room.assocGroups} ${d.room.assocGroups > 1 ? "copies" : "copy"}, 1 per Association group (two pairs), at the launch`) },
+    { id: "cinema", label: t("Equipo del cine", "Cinema team"), to: t("Equipo del cine · 1 por equipo", "Cinema team · 1 per team"), docs: ["advert", "patent", "investigation"],
       use: () => t("1 copia, para el equipo del cine, en el lanzamiento", "1 copy, for the cinema team, at the launch") },
-    { id: "police", label: t("Consultoría técnico-forense de la policía", "Police technical-forensic consultancy"), docs: ["advert", "police"],
+    { id: "police", label: t("Consultoría técnico-forense de la policía", "Police technical-forensic consultancy"), to: t("Cada grupo de consultoría · 1 por grupo", "Each consultancy group · 1 per group"), docs: ["advert", "police"],
       use: (d) => t(`${d.room.policeGroups} ${d.room.policeGroups > 1 ? "copias" : "copia"}, 1 por grupo de consultores, en el lanzamiento; la reclamación (02) y la patente (03) de la fase 2 no van aquí`, `${d.room.policeGroups} ${d.room.policeGroups > 1 ? "copies" : "copy"}, 1 per consultancy group, at the launch; the complaint (02) and the patent (03) of phase 2 are not included`) },
-    { id: "phase2", label: t("Policía · transición a la fase 2", "Police · transition to phase 2"), docs: ["complaint", "patent"],
+    { id: "phase2", label: t("Policía · transición a la fase 2", "Police · transition to phase 2"), to: t("Consultoría, fase 2 · 1 por grupo", "Consultancy, phase 2 · 1 per group"), docs: ["complaint", "patent"],
       use: (d) => t(`${d.room.policeGroups} ${d.room.policeGroups > 1 ? "copias" : "copia"}, 1 por grupo de consultores, guardadas hasta la transición`, `${d.room.policeGroups} ${d.room.policeGroups > 1 ? "copies" : "copy"}, 1 per consultancy group, kept until the transition`) },
-    { id: "teacher", label: t("Paquete del profesorado", "Teacher packet"), docs: ["guide", "advert", "complaint", "patent", "measurement", "investigation", "police", "check", "teacher"],
-      use: () => t("1, para ti; no circula", "1, for you; it does not circulate") }
+    { id: "teacher", label: t("Paquete del profesorado", "Teacher packet"), docs: ["guide", "teacher"],
+      use: () => t("1, para ti; no circula. El resto de documentos se consulta en pantalla, en el expediente completo", "1, for you; it does not circulate. The other documents can be read on screen, in the complete case file") }
   ];
 
   function init() {
@@ -207,9 +219,10 @@
   /** The teams of this class, under the number of students (step 1 of the configurator). */
   function teamRows(d) {
     const r = d.room;
-    const pairs = r.trio ? t(`${r.pairs} grupos: ${r.pairs - 1} parejas y un trío`, `${r.pairs} groups: ${r.pairs - 1} pairs and a trio`) : t(`${r.pairs} parejas`, `${r.pairs} pairs`);
+    const pairs = pairsText(r);
+    const groups = r.assocGroups > 1 ? t(`${r.assocGroups} grupos (${r.assocSizes.join(", ")}): ${pairs}`, `${r.assocGroups} groups (${r.assocSizes.join(", ")}): ${pairs}`) : t(`1 grupo: ${pairs}`, `1 group: ${pairs}`);
     return [
-      [t("Asociación de Consumidores", "Consumer Association"), r.association, pairs, t("Cada pareja construye un prototipo con su propio corte.", "Each pair builds a prototype with its own cut.")],
+      [t("Asociación de Consumidores", "Consumer Association"), r.association, groups, t("Cada pareja construye un prototipo con su propio corte; cada grupo de dos parejas comparte un dossier.", "Each pair builds a prototype with its own cut; each group of two pairs shares one dossier.")],
       [t("Equipo del cine", "Cinema team"), r.cinema, t("1 equipo", "1 team"), t(`Fabrica ${r.cinema} copias de la caja registrada.`, `Builds ${r.cinema} copies of the registered box.`)],
       [t("Consultoría técnico-forense", "Technical-forensic consultancy"), r.police, r.policeGroups > 1 ? t(`${r.policeGroups} grupos (${r.policeSizes.join(" y ")})`, `${r.policeGroups} groups (${r.policeSizes.join(" and ")})`) : t("1 grupo", "1 group"), r.policeGroups > 1 ? t("Dos dictámenes independientes.", "Two independent opinions.") : t("Modela, demuestra y dictamina.", "Models, proves and gives the opinion.")]
     ];
@@ -397,7 +410,7 @@
           [rows[1][0], t("Fabrica varias copias de la caja registrada y controla sus medidas.", "Builds several copies of the registered box and checks their dimensions."), `${r.cinema} · ${rows[1][2]}`],
           [rows[2][0], t("Modela, deriva, demuestra el máximo y emite el dictamen.", "Models, differentiates, proves the maximum and issues the opinion."), `${r.police} · ${rows[2][2]}`]
         ], widths: [52, 96, 42] },
-        note: t("Cada equipo trabaja solo con su dosier: no lo enseñéis a los otros. La consultoría no ve la patente ni la reclamación hasta la fase 2.", "Each team works only with its own dossier: do not show it to the others. The consultancy sees neither the patent nor the complaint until phase 2.") },
+        note: t("Cada grupo recibe un paquete y nombra a quien lo custodia y lo trae a la clase de cierre. Cada equipo trabaja solo con su dosier: no lo enseñéis a los otros. La consultoría no ve la patente ni la reclamación hasta la fase 2.", "Each group receives one packet and names the member who keeps it and brings it to the closing class. Each team works only with its own dossier: do not show it to the others. The consultancy sees neither the patent nor the complaint until phase 2.") },
       { title: t("El plan", "The plan"),
         table: { head: [t("Cuándo", "When"), t("Qué se hace", "What happens")], rows: t([
           ["Hoy", "Los equipos y sus dosieres. Cada pareja de la Asociación elige su corte $x$."],
@@ -417,11 +430,13 @@
           "**Asociación:** vuestro corte $x$ y el volumen que predice; regla, lápiz y tijeras.",
           "**Cine:** las medidas nominales de la caja registrada; regla, tijeras y cinta adhesiva.",
           "**Consultoría:** el modelo, la derivada y la demostración del máximo, por escrito y sin consultar la patente.",
+          "Quien custodia el paquete de cada grupo lo trae completo.",
           `Todas las cajas se hacen con hojas de ${sheet}, del mismo papel. Las palomitas las pone la unidad.`
         ], [
           "**Association:** your cut $x$ and the volume it predicts; ruler, pencil and scissors.",
           "**Cinema:** the nominal dimensions of the registered box; ruler, scissors and tape.",
           "**Consultancy:** the model, the derivative and the proof of the maximum, in writing and without looking at the patent.",
+          "Whoever keeps each group's packet brings it complete.",
           `Every box is made from ${sheet} sheets of the same paper. The unit provides the popcorn.`
         ]) },
       { title: t("Fase 2 · La prueba de las palomitas", "Phase 2 · The popcorn test"),
@@ -489,17 +504,19 @@
   function buildDocumentFile(spec, data, pages) {
     const doc = newDoc(data);
     renderDocument(doc, spec, data, pages);
-    footer(doc, spec.title);
+    footer(doc, [part(spec, doc.getNumberOfPages())]);
     return { id: spec.id, label: spec.title, teacher: spec.teacher, description: spec.description, fileName: fileNameFor(spec, data), pages: doc.getNumberOfPages(), blob: doc.output("blob") };
   }
 
   function buildPacket(bundle, data, pages) {
-    const doc = newDoc(data);
+    const doc = newDoc(data), parts = [];
     bundle.docs.forEach((id, index) => {
+      const before = index ? doc.getNumberOfPages() : 0;
       if (index) doc.addPage(data.format, "portrait");
       renderDocument(doc, specOf(id), data, pages);
+      parts.push(part(specOf(id), doc.getNumberOfPages() - before, bundle.to));
     });
-    footer(doc, bundle.label);
+    footer(doc, parts);
     return { id: bundle.id, label: bundle.label, fileName: `${stem(bundle.label)}_${dimsStem(data)}.pdf`, pages: doc.getNumberOfPages(), blob: doc.output("blob") };
   }
 
@@ -547,6 +564,10 @@
       for (let k = 0; k <= ref; k += 10) doc.line(x0 + k, yb - (k % 50 === 0 || k === ref ? 2.2 : 1.2), x0 + k, yb);
       doc.setFont("helvetica", "normal").setFontSize(small).setTextColor(32, 42, 61).text(`${ref} mm`, pw / 2, yb + 1.2 + small * 0.3528 * 1.1, { align: "center" });
     }
+    // the footer goes in the base of the box, above the bottom fold, so the sheet keeps its scale and its lines
+    const blockEnd = ph / 2 + blockH / 2 + (ref ? small * 0.3528 * 1.1 : 0);
+    const fy = ph - c - 4;
+    if (fy - 5 > blockEnd + 3) footer(doc, [part(spec, 1)], { x0: c + 4, x1: pw - c - 4, y: fy });
     return { id: spec.id, label: spec.title, description: spec.description, fileName: fileNameFor(spec, d), pages: 1, blob: doc.output("blob") };
   }
 
@@ -936,24 +957,29 @@
     const sheetName = d.preset === "custom" ? t("medidas personalizadas", "custom size") : String(d.paper).split(" — ")[0];
     // larger than Legal or wider than Letter: most printers cannot take it
     const big = Math.min(d.L, d.W) > 216 || Math.max(d.L, d.W) > 356;
-    // what to buy: two sheets per Association pair (a prototype and a spare or a second box), one per cinema box plus two, and 10 % more
-    const boxSheets = 2 * r.pairs + r.cinema + 2;
-    const sheets = boxSheets + Math.max(2, Math.ceil(boxSheets * 0.1));
+    // what to buy: one sheet per Association pair and one per cinema box, and a few spares for the whole class (a fifth, at least 3)
+    const boxSheets = r.pairs + r.cinema;
+    const spareSheets = Math.max(3, Math.ceil(boxSheets * 0.2));
+    const sheets = boxSheets + spareSheets;
     // popcorn: enough to fill half the prototypes at once (none holds more than the optimum), with a quarter more; it is reused
     const litres = Math.ceil((Math.ceil(r.pairs / 2) + 1) * d.volume / 1e6 * 1.25);
     const kernels = Math.ceil(litres * 30 / 50) * 50;
+    // what the students receive: pages (copies × pages), without the presentation, the template or the teacher's material
+    const studentPages = docs.filter((spec) => spec.count && !spec.template).reduce((n, spec) => n + spec.count(d) * count(spec.id), 0);
     const printed = docs.filter((spec) => spec.count && !spec.template).reduce((n, spec) => n + spec.count(d) * Math.ceil(count(spec.id) / 2), 0);
+    const perStudent = (studentPages / Math.max(1, r.students)).toFixed(1);
     w.title(specOf("guide").title, kicker(d), true);
     w.meta([
       [t("Papel", "Paper"), t(`${paper}, en vertical; la presentación (00), apaisada 16:9`, `${paper}, portrait; the presentation (00), landscape 16:9`)],
       [t("Hoja de la caja", "Box sheet"), `${sheet} (${sheetName})`],
-      [t("Clase", "Class"), t(`${r.students} estudiantes: Asociación ${r.association} (${r.pairs} ${r.trio ? "grupos" : "parejas"}), cine ${r.cinema}, consultoría ${r.police} (${r.policeGroups} ${r.policeGroups > 1 ? "grupos" : "grupo"})`, `${r.students} students: Association ${r.association} (${r.pairs} ${r.trio ? "groups" : "pairs"}), cinema ${r.cinema}, consultancy ${r.police} (${r.policeGroups} ${r.policeGroups > 1 ? "groups" : "group"})`)],
+      [t("Clase", "Class"), t(`${r.students} estudiantes: Asociación ${r.association} (${pairsText(r)} en ${r.assocGroups} ${r.assocGroups > 1 ? "grupos" : "grupo"}), cine ${r.cinema}, consultoría ${r.police} (${r.policeGroups} ${r.policeGroups > 1 ? "grupos" : "grupo"})`, `${r.students} students: Association ${r.association} (${pairsText(r)} in ${r.assocGroups} ${r.assocGroups > 1 ? "groups" : "group"}), cinema ${r.cinema}, consultancy ${r.police} (${r.policeGroups} ${r.policeGroups > 1 ? "groups" : "group"})`)],
       [t("Generación", "Generation"), `${d.company} · ${d.course}`]
     ]);
 
     w.heading(t("1. Antes de imprimir", "1. Before printing"));
     w.bullets(t([
       `Imprime todo de la misma generación: las medidas, el corte x = ${fmt(d.x, 2)} mm y la solución dependen de la hoja de ${sheet}, y las copias, de los ${r.students} estudiantes. Si cambias la hoja o la clase, vuelve a generarlo todo.`,
+      "Se imprime por grupos: un paquete por grupo, que custodia uno de sus miembros y trae a la clase de cierre. Solo la comprobación individual (20) va una por estudiante, o se proyecta y se responde en una hoja en blanco.",
       "La presentación (00) se proyecta, desde la web («Proyectar la presentación») o desde su PDF: no hace falta imprimirla. Sin proyector, imprime una copia por equipo.",
       `Papel: los documentos van en ${paper}, en vertical. Sus esquemas no están a escala, así que la escala de impresión no importa en ellos.`,
       `La plantilla a tamaño real (13) es una página del tamaño exacto de la hoja, ${sheet}. Imprímela en esas mismas hojas, al 100 % («tamaño real»), nunca con «ajustar a la página», y comprueba con el segmento de referencia que mide lo que indica.`,
@@ -963,6 +989,7 @@
       "Caras y color: a doble cara los documentos de más de una página; el anuncio (01), en color; la plantilla, en color si es posible (sus aspas y sus líneas discontinuas se distinguen también en blanco y negro); la reclamación y la patente, color opcional. El resto, en blanco y negro. Grapa cada documento o cada paquete; la plantilla no se grapa."
     ], [
       `Print everything from the same generation: the measurements, the cut x = ${fmt(d.x, 2)} mm and the solution depend on the ${sheet} sheet, and the copies on the ${r.students} students. If you change the sheet or the class, generate everything again.`,
+      "Print by group: one packet per group, which one member keeps and brings to the closing class. Only the individual check (20) goes one per student, or it is projected and answered on a blank sheet.",
       "The presentation (00) is projected, from the website (“Project the presentation”) or from its PDF: there is no need to print it. Without a projector, print one copy per team.",
       `Paper: the documents are ${paper}, portrait. Their diagrams are not to scale, so the print scale does not matter for them.`,
       `The full-size template (13) is one page the exact size of the sheet, ${sheet}. Print it on those same sheets, at 100% (“actual size”), never with “fit to page”, and check with the reference segment that it measures what it says.`,
@@ -976,11 +1003,11 @@
     w.table([t("Documento", "Document"), t("Págs.", "Pages"), t("Quién lo recibe", "Who receives it"), t("Copias", "Copies"), t("Cómo se imprime", "How to print"), t("Cuándo", "When")],
       docs.map((spec) => { const p = spec.print(d, count(spec.id)); return [`${spec.n} ${spec.title}`, String(count(spec.id)), p.who, p.copies, p.how, p.when]; }),
       [31, 11, 28, 31, 38, 35], { zebra: true });
-    w.paragraph(t(`En total, sin la presentación, la plantilla ni tu material: unas ${printed} hojas de ${paper}.`, `In total, without the presentation, the template or your own material: about ${printed} ${paper} sheets.`), { size: 9.5, italic: true });
+    w.paragraph(t(`En total, sin la presentación, la plantilla ni tu material: ${studentPages} páginas para el alumnado, unas ${printed} hojas de ${paper} a doble cara (${perStudent.replace(".", ",")} páginas por estudiante). Si proyectas la comprobación individual, ${studentPages - specOf("check").count(d) * count("check")} páginas.`, `In total, without the presentation, the template or your own material: ${studentPages} pages for the students, about ${printed} double-sided ${paper} sheets (${perStudent} pages per student). If you project the individual check, ${studentPages - specOf("check").count(d) * count("check")} pages.`), { size: 9.5, italic: true });
 
     w.heading(t("3. Los paquetes de la web", "3. The packets on the website"), 30);
-    w.paragraph(t("La pestaña «Paquetes por rol» reúne los documentos en un PDF por destinatario, ya ordenados. Imprimir por paquetes da el mismo resultado que imprimir los documentos uno a uno. La plantilla (13), la comprobación individual (20) y la presentación (00) se imprimen aparte; el PDF completo contiene lo mismo que el paquete del profesorado.",
-      "The “Role packets” tab gathers the documents into one PDF per recipient, already in order. Printing by packet gives the same result as printing the documents one by one. The template (13), the individual check (20) and the presentation (00) are printed separately; the complete PDF contains the same as the teacher packet."));
+    w.paragraph(t("La pestaña «Paquetes por rol» reúne los documentos en un PDF por destinatario, ya ordenados. Imprimir por paquetes da el mismo resultado que imprimir los documentos uno a uno. La plantilla (13), la comprobación individual (20) y la presentación (00) se imprimen aparte. El paquete del profesorado es lo imprescindible (esta guía y la solución); el PDF completo reúne todos los documentos para consultarlos en pantalla.",
+      "The “Role packets” tab gathers the documents into one PDF per recipient, already in order. Printing by packet gives the same result as printing the documents one by one. The template (13), the individual check (20) and the presentation (00) are printed separately. The teacher packet is the essentials (this guide and the solution); the complete PDF gathers every document to read on screen."));
     w.table([t("Paquete", "Packet"), t("Contiene", "Contains"), t("Págs.", "Pages"), t("Copias y para quién", "Copies and for whom")],
       BUNDLES.map((b) => [b.label, b.docs.map((id) => id === "guide" ? t("esta guía", "this guide") : specOf(id).n).join(", "), String(b.docs.reduce((n, id) => n + count(id), 0)), b.use(d)]),
       [40, 34, 12, 88], { zebra: true });
@@ -988,45 +1015,78 @@
     w.heading(t("4. Reparto paso a paso", "4. Hand-outs step by step"), 30);
     w.bullets(t([
       `Antes del lanzamiento. Imprime las copias de la tabla. Guarda aparte las ${r.policeGroups} reclamaciones (02) y patentes (03) de la policía, en un sobre, hasta la fase 2. Compra las hojas y las palomitas de la sección 5.`,
-      `Lanzamiento, los últimos 15–20 minutos de una clase. Proyecta la presentación (00). En la diapositiva «Tres equipos», forma los equipos (Asociación ${r.association}, cine ${r.cinema}, consultoría ${r.police}) y entrega a cada pareja o grupo su paquete. Cada pareja de la Asociación elige su corte; la guía del profesorado (90) propone uno para cada una.`,
-      "En casa. La consultoría modela, deriva y demuestra el máximo sin la patente; la Asociación calcula el volumen de su caja; el cine prepara la fabricación.",
-      `Clase de cierre, fase 1 (25 min). Reparte las hojas de ${sheet}: dos por pareja de la Asociación y, al cine, las ${r.cinema} plantillas (13) impresas en ellas. Se construyen y se miden las cajas.`,
+      `Lanzamiento, los últimos 15–20 minutos de una clase. Proyecta la presentación (00). En la diapositiva «Tres equipos», forma los equipos (Asociación ${r.association}, cine ${r.cinema}, consultoría ${r.police}) y divide la Asociación en grupos de dos parejas. Entrega a cada grupo su paquete (uno por grupo, no por estudiante); cada grupo nombra a quien lo custodia y lo trae a la clase de cierre. Cada pareja de la Asociación elige su corte; la guía del profesorado (90) propone uno para cada una.`,
+      "En casa, en grupo (en persona o a distancia). La consultoría modela, deriva y demuestra el máximo sin la patente; cada pareja de la Asociación calcula el volumen de su caja; el cine prepara la fabricación. Para consultar el paquete en casa, el grupo puede fotografiar sus páginas; en el aula virtual cuelga, como mucho, el anuncio (01): la reclamación y la patente no deben llegar a la consultoría antes de la fase 2.",
+      `Clase de cierre, fase 1 (25 min). Reparte las hojas de ${sheet}: una por pareja de la Asociación y, al cine, las ${r.cinema} plantillas (13) impresas en ellas; las de reserva, solo a quien estropee la suya. Se construyen y se miden las cajas.`,
       "Transición (3 min). Coloca las cajas del cine en una mesa visible, reparte las palomitas y entrega entonces a cada grupo de consultores su reclamación (02) y su patente (03).",
-      "Fase 2 (15 min) y dictamen (12 min). No se reparte nada: la policía registra la evidencia en su dossier y emite el dictamen. Al final, la comprobación individual (20), a cada estudiante.",
+      "Fase 2 (15 min) y dictamen (12 min). No se reparte nada: la policía registra la evidencia en su dossier y emite el dictamen. Al final, la comprobación individual (20), a cada estudiante (o proyectada, para responder en una hoja en blanco).",
       "La solución y guía del profesorado (90) no sale de tus manos."
     ], [
       `Before the launch. Print the copies in the table. Keep the police's ${r.policeGroups} complaints (02) and patents (03) apart, in an envelope, until phase 2. Buy the sheets and the popcorn in section 5.`,
-      `Launch, the last 15–20 minutes of a class. Project the presentation (00). On the slide “Three teams”, form the teams (Association ${r.association}, cinema ${r.cinema}, consultancy ${r.police}) and give each pair or group its packet. Each Association pair chooses its cut; the teacher guide (90) suggests one for each.`,
-      "At home. The consultancy models, differentiates and proves the maximum without the patent; the Association works out the volume of its box; the cinema prepares the construction.",
-      `Closing class, phase 1 (25 min). Hand out the ${sheet} sheets: two per Association pair and, to the cinema, the ${r.cinema} templates (13) printed on them. The boxes are built and measured.`,
+      `Launch, the last 15–20 minutes of a class. Project the presentation (00). On the slide “Three teams”, form the teams (Association ${r.association}, cinema ${r.cinema}, consultancy ${r.police}) and split the Association into groups of two pairs. Give each group its packet (one per group, not per student); each group names the member who keeps it and brings it to the closing class. Each Association pair chooses its cut; the teacher guide (90) suggests one for each.`,
+      "At home, in groups (in person or remotely). The consultancy models, differentiates and proves the maximum without the patent; each Association pair works out the volume of its box; the cinema prepares the construction. To consult the packet at home, the group can photograph its pages; post at most the advertisement (01) in the virtual classroom: the complaint and the patent must not reach the consultancy before phase 2.",
+      `Closing class, phase 1 (25 min). Hand out the ${sheet} sheets: one per Association pair and, to the cinema, the ${r.cinema} templates (13) printed on them; the spares only to whoever spoils theirs. The boxes are built and measured.`,
       "Transition (3 min). Place the cinema boxes on a visible table, distribute the popcorn, and only then give each consultancy group its complaint (02) and patent (03).",
-      "Phase 2 (15 min) and opinion (12 min). Nothing is handed out: the police record the evidence in their dossier and issue the opinion. At the end, the individual check (20), to every student.",
+      "Phase 2 (15 min) and opinion (12 min). Nothing is handed out: the police record the evidence in their dossier and issue the opinion. At the end, the individual check (20), to every student (or projected, to be answered on a blank sheet).",
       "The teacher solution and guide (90) stays with you."
     ]), true);
 
     w.heading(t("5. Material adicional", "5. Additional material"), 24);
     w.bullets(t([
-      `Hojas de ${sheet}, todas del mismo papel o cartulina: ${sheets} (2 por pareja de la Asociación, ${r.cinema + 2} para el cine con 2 de reserva, y un 10 % más). Las ${r.cinema} del cine son las de la plantilla.`,
+      `Hojas de ${sheet}, todas del mismo papel o cartulina: ${sheets} (1 por pareja de la Asociación, ${r.cinema} para el cine y ${spareSheets} de reserva para toda la clase). Las ${r.cinema} del cine son las de la plantilla; si el cine estropea una, marca a mano el corte en una de reserva. En la ruta ampliada, con una segunda caja por pareja, añade una hoja por pareja.`,
       `Palomitas: unos ${litres} litros ya hechas (unos ${kernels} g de maíz), para llenar a la vez la mitad de los prototipos; la misma carga se reutiliza de un trasvase al siguiente. Si se van a comer, revisa alergias e higiene: las que se manipulan, aprietan o rompen en la prueba no deberían consumirse.`,
       `Para cada pareja o grupo (${r.pairs + 1 + r.policeGroups}): regla, lápiz y tijeras; cinta adhesiva para el cine y la Asociación. Una mesa visible para la prueba y una grapadora.`
     ], [
-      `${sheet} sheets, all of the same paper or cardstock: ${sheets} (2 per Association pair, ${r.cinema + 2} for the cinema including 2 spares, and 10% more). The cinema's ${r.cinema} are the template sheets.`,
+      `${sheet} sheets, all of the same paper or cardstock: ${sheets} (1 per Association pair, ${r.cinema} for the cinema and ${spareSheets} spares for the whole class). The cinema's ${r.cinema} are the template sheets; if the cinema spoils one, mark the cut by hand on a spare. On the extended route, with a second box per pair, add one sheet per pair.`,
       `Popcorn: about ${litres} litres ready-made (about ${kernels} g of kernels), to fill half the prototypes at once; the same load is reused from one transfer to the next. If any will be eaten, check allergies and hygiene: popcorn handled, compressed or broken in the test should not be eaten.`,
       `For each pair or group (${r.pairs + 1 + r.policeGroups}): ruler, pencil and scissors; tape for the cinema and the Association. A visible table for the test, and a stapler.`
     ]));
     w.finish();
   }
 
-  function footer(doc, label) {
+  /** Footer part of one document: its name, who receives it (the packet's recipient, if given) and how many pages it takes. */
+  function part(spec, pages, packetTo) {
+    const to = spec.teacher ? t("Solo profesorado · no se reparte", "Teacher only · not handed out") : (packetTo || spec.to || "");
+    return { label: `${spec.n ? spec.n + " " : ""}${spec.title}`, to, teacher: !!spec.teacher, pages };
+  }
+
+  /**
+   * Footer of every portrait page, as the kit's (cc-pdf.js): rule; left, the document and
+   * "Calculus Cases"; right, who receives the page ("Para: Equipo del cine · 1 por equipo") and its
+   * page within the document. `parts` [{label, to, teacher, pages}] in page order, so that every
+   * page of a packet or of the complete file carries its own document. `box` places it elsewhere
+   * (the template, in the base of the box).
+   */
+  function footer(doc, parts, box) {
     const n = doc.getNumberOfPages();
+    const pageOf = [];
+    parts.forEach((sg) => { for (let k = 1; k <= sg.pages; k += 1) pageOf.push({ sg, k }); });
     for (let p = 1; p <= n; p += 1) {
       doc.setPage(p);
-      const pw = doc.internal.pageSize.getWidth();
-      const ph = doc.internal.pageSize.getHeight();
-      doc.setDrawColor(...CC.rule).setLineWidth(.2).line(18, ph - 12, pw - 18, ph - 12);
-      doc.setFont("helvetica", "normal").setFontSize(8).setTextColor(...CC.muted)
-        .text(`${label} · Calculus Cases · ${t("Material educativo ficticio", "Fictional educational material")}`, 18, ph - 7);
-      doc.text(`${p}/${n}`, pw - 18, ph - 7, { align: "right" });
+      const pw = doc.internal.pageSize.getWidth(), ph = doc.internal.pageSize.getHeight();
+      if (pw > ph) continue;   // projected slides carry their own footer
+      const x0 = box ? box.x0 : 18, x1 = box ? box.x1 : pw - 18, y = box ? box.y : ph - 7;
+      const at = pageOf[p - 1] || { sg: parts[parts.length - 1] || { label: "" }, k: p }, sg = at.sg;
+      doc.setDrawColor(...CC.rule).setLineWidth(.2).line(x0, y - 5, x1, y - 5);
+      const num = `${at.k}/${sg.pages || n}`;
+      doc.setFont("helvetica", "normal").setFontSize(8).setTextColor(...CC.muted).text(num, x1, y, { align: "right" });
+      let right = x1 - doc.getTextWidth(num) - 4;
+      if (sg.to) {
+        const head = t("Para: ", "For: ");
+        doc.setFont("helvetica", "bold").setFontSize(8);
+        const tw = doc.getTextWidth(sg.to);
+        doc.setTextColor(...(sg.teacher ? CC.stamp : CC.blue)).text(sg.to, right, y, { align: "right" });
+        doc.setFont("helvetica", "normal");
+        right -= tw;
+        doc.setTextColor(...CC.muted).text(head, right, y, { align: "right" });
+        right -= doc.getTextWidth(head) + 5;
+      }
+      doc.setFont("helvetica", "normal").setFontSize(8).setTextColor(...CC.muted);
+      const room = right - x0, base = `${sg.label || ""} · Calculus Cases`;
+      const full = `${base} · ${t("Material educativo ficticio", "Fictional educational material")}`;
+      let left = doc.getTextWidth(full) <= room ? full : base;
+      while (left.length > 8 && doc.getTextWidth(left) > room) left = left.slice(0, -2).trimEnd() + "…";
+      doc.text(left, x0, y);
     }
   }
 
@@ -1077,7 +1137,7 @@
       ],
       measurement: [
         { heading: t("Tu rol: Asociación de Consumidores", "Your role: Consumer Association"), paragraphs: [t("Sois el grupo más numeroso. Vuestro objetivo es comprobar experimentalmente si la caja anunciada por la empresa tiene realmente mayor capacidad que otras cajas construidas con la misma hoja.", "You are the larger group. Your goal is to test experimentally whether the company's advertised box really has greater capacity than other boxes made from the same sheet.")] },
-        { heading: t("Fase 1 · Construcción de prototipos diferentes", "Phase 1 · Build different prototypes"), bullets: [t(`Trabajad por parejas o pequeños grupos con hojas de ${fmt(d.L, 1)} × ${fmt(d.W, 1)} mm. Coordinad el equipo para elegir distintos valores de x y evitar prototipos repetidos; una pareja construye el prototipo de contraste de la reclamación.`, `Work in pairs or small groups using ${fmt(d.L, 1)} × ${fmt(d.W, 1)} mm sheets. Coordinate the team so that you choose different x-values and avoid duplicate prototypes; one pair builds the complaint's comparison prototype.`), t("En casa, antes de la clase de cierre: calculad el volumen que predice vuestro valor de x y anotadlo en el registro. En clase construiréis la caja y mediréis su base y su altura reales.", "At home, before the closing class: work out the volume your x-value predicts and write it in the record. In class you will build the box and measure its actual base and height."), t("En cada esquina, dibujad un cuadrado de lado x. Los cuatro cuadrados deben ser exactamente iguales.", "At each corner, draw a square with side x. All four squares must be exactly equal."), t("Recortad y retirad los cuatro cuadrados. Después plegad el papel por las cuatro líneas que delimitan la base y fijad las paredes si es necesario.", "Cut out and remove the four squares. Then fold the sheet along the four lines bounding the base and secure the walls if needed."), t("Etiquetad cada caja con su valor de x y medid la base y la altura reales.", "Label each box with its x-value and measure its actual base and height.")] },
+        { heading: t("Fase 1 · Construcción de prototipos diferentes", "Phase 1 · Build different prototypes"), bullets: [t(`Cada pareja construye un prototipo con una hoja de ${fmt(d.L, 1)} × ${fmt(d.W, 1)} mm; las dos parejas del grupo comparten este dossier y anotan en él sus prototipos. Coordinad el equipo para elegir distintos valores de x y evitar prototipos repetidos; una pareja construye el prototipo de contraste de la reclamación.`, `Each pair builds one prototype from a ${fmt(d.L, 1)} × ${fmt(d.W, 1)} mm sheet; the two pairs of the group share this dossier and record their prototypes in it. Coordinate the team so that you choose different x-values and avoid duplicate prototypes; one pair builds the complaint's comparison prototype.`), t("En casa, antes de la clase de cierre: cada pareja calcula el volumen que predice su valor de x; quien custodia el dossier lo anota en el registro. En clase construiréis la caja y mediréis su base y su altura reales.", "At home, before the closing class: each pair works out the volume its x-value predicts; whoever keeps the dossier writes it in the record. In class you will build the box and measure its actual base and height."), t("En cada esquina, dibujad un cuadrado de lado x. Los cuatro cuadrados deben ser exactamente iguales.", "At each corner, draw a square with side x. All four squares must be exactly equal."), t("Recortad y retirad los cuatro cuadrados. Después plegad el papel por las cuatro líneas que delimitan la base y fijad las paredes si es necesario.", "Cut out and remove the four squares. Then fold the sheet along the four lines bounding the base and secure the walls if needed."), t("Etiquetad cada caja con su valor de x y medid la base y la altura reales.", "Label each box with its x-value and measure its actual base and height.")] },
         { template: true },
         { heading: t("Registro de prototipos", "Prototype record"), keepAll: true, paragraphs: [t("Anotad todas las medidas en milímetros y calculad V=x(L-2x)(W-2x). Para pasar de mm³ a mL, dividid entre 1000. Conservad todas las cajas para la segunda fase.", "Record all lengths in millimetres and calculate V=x(L-2x)(W-2x). Divide mm³ by 1000 to obtain mL. Keep every box for phase two.")],
           table: { headers: ["x (mm)", t("Base real (mm)", "Actual base (mm)"), t("Altura (mm)", "Height (mm)"), t("V calculado (mL)", "Calculated V (mL)"), t("Resultado empírico", "Empirical result")], rows: Array.from({ length: 8 }, () => ["", "", "", "", ""]), widths: [24, 42, 30, 38, 46], more: () => ["", "", "", "", ""] } },
@@ -1095,7 +1155,7 @@
         { heading: t("Puntos críticos", "Critical points"), blocks: [["math", deriv], ["p", t(`Las raíces son ${fmt(d.x, 3)} mm y ${fmt(d.otherRoot, 3)} mm. La segunda queda fuera del dominio físico.`, `The roots are ${fmt(d.x, 3)} mm and ${fmt(d.otherRoot, 3)} mm. The second lies outside the physical domain.`)], ["math", root]] },
         { heading: t("Comprobación del máximo global", "Global maximum check"), paragraphs: [t(`V(0)=0; V(${fmt(d.x, 3)})=${fmt(d.volume, 1)} mm³=${fmt(d.volume / 1000, 3)} mL; V(${fmt(d.maxCut, 3)})=0. Además, V''(x*)=${fmt(24 * d.x - 4 * (d.L + d.W), 3)}<0. Por el método del intervalo cerrado, x* produce el máximo global.`, `V(0)=0; V(${fmt(d.x, 3)})=${fmt(d.volume, 1)} mm³=${fmt(d.volume / 1000, 3)} mL; V(${fmt(d.maxCut, 3)})=0. Also, V''(x*)=${fmt(24 * d.x - 4 * (d.L + d.W), 3)}<0. By the closed-interval method, x* gives the global maximum.`)] },
         { heading: t("Dimensiones finales y resolución esperada", "Final dimensions and expected resolution"), bullets: [t(`Recorte: ${fmt(d.x, 2)} mm.`, `Cut: ${fmt(d.x, 2)} mm.`), t(`Base: ${fmt(d.baseL, 2)} × ${fmt(d.baseW, 2)} mm.`, `Base: ${fmt(d.baseL, 2)} × ${fmt(d.baseW, 2)} mm.`), t(`Altura: ${fmt(d.x, 2)} mm.`, `Height: ${fmt(d.x, 2)} mm.`), t(`Volumen máximo: ${fmt(d.volume / 1000, 2)} mL.`, `Maximum volume: ${fmt(d.volume / 1000, 2)} mL.`), t("La afirmación es matemáticamente defendible dentro del modelo. Si las dimensiones del cine coinciden con estas, el dictamen esperado es que el fraude no queda acreditado y que las mediciones de la denuncia son incompatibles con el modelo.", "The claim is mathematically defensible within the model. If the cinema's dimensions match these values, the expected opinion is that fraud is not established and that the complaint measurements are incompatible with the model.")] },
-        { heading: t("Esta clase", "This class"), paragraphs: [t(`${d.room.students} estudiantes. Asociación de Consumidores: ${d.room.association} (${d.room.trio ? `${d.room.pairs - 1} parejas y un trío` : `${d.room.pairs} parejas`}). Equipo del cine: ${d.room.cinema}, que fabrican ${d.room.cinema} cajas. Consultoría técnico-forense: ${d.room.police}, en ${d.room.policeGroups > 1 ? `${d.room.policeGroups} grupos (${d.room.policeSizes.join(" y ")}) que dictaminan por separado` : "un grupo"}.`, `${d.room.students} students. Consumer Association: ${d.room.association} (${d.room.trio ? `${d.room.pairs - 1} pairs and a trio` : `${d.room.pairs} pairs`}). Cinema team: ${d.room.cinema}, who build ${d.room.cinema} boxes. Technical-forensic consultancy: ${d.room.police}, in ${d.room.policeGroups > 1 ? `${d.room.policeGroups} groups (${d.room.policeSizes.join(" and ")}) that give separate opinions` : "one group"}.`),
+        { heading: t("Esta clase", "This class"), paragraphs: [t(`${d.room.students} estudiantes. Asociación de Consumidores: ${d.room.association} (${pairsText(d.room)}, ${d.room.assocGroups > 1 ? `en ${d.room.assocGroups} grupos con un dossier cada uno` : "en un grupo con un solo dossier"}). Equipo del cine: ${d.room.cinema}, que fabrican ${d.room.cinema} cajas. Consultoría técnico-forense: ${d.room.police}, en ${d.room.policeGroups > 1 ? `${d.room.policeGroups} grupos (${d.room.policeSizes.join(" y ")}) que dictaminan por separado` : "un grupo"}.`, `${d.room.students} students. Consumer Association: ${d.room.association} (${pairsText(d.room)}, ${d.room.assocGroups > 1 ? `in ${d.room.assocGroups} groups with one dossier each` : "in one group with a single dossier"}). Cinema team: ${d.room.cinema}, who build ${d.room.cinema} boxes. Technical-forensic consultancy: ${d.room.police}, in ${d.room.policeGroups > 1 ? `${d.room.policeGroups} groups (${d.room.policeSizes.join(" and ")}) that give separate opinions` : "one group"}.`),
           t(`Cortes sugeridos para las parejas de la Asociación (mm): ${d.cuts.map((c) => fmt(c, Number.isInteger(c) ? 0 : 2)).join(" · ")}. El de ${fmt(d.cuts.find((c) => !Number.isInteger(c)) || d.cuts[0], 2)} mm es el del prototipo de contraste de la reclamación; los demás recorren el dominio, de modo que la clase obtiene la curva de volumen entera.`, `Suggested cuts for the Association pairs (mm): ${d.cuts.map((c) => fmt(c, Number.isInteger(c) ? 0 : 2)).join(" · ")}. The one of ${fmt(d.cuts.find((c) => !Number.isInteger(c)) || d.cuts[0], 2)} mm is the complaint's comparison prototype; the others span the domain, so the class obtains the whole volume curve.`)] },
         { heading: t("Calendario: lanzamiento, casa y clase de cierre", "Schedule: launch, home and closing class"), bullets: [
           t("Lanzamiento, los últimos 18 minutos de una clase: diagnóstico (3), presentación proyectada (7), equipos y paquetes (4), lectura de los dosieres y reparto de los cortes de la Asociación (4).", "Launch, the last 18 minutes of a class: entry check (3), projected presentation (7), teams and packets (4), reading the dossiers and sharing out the Association's cuts (4)."),

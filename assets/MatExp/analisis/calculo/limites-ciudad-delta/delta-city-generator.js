@@ -148,9 +148,9 @@
             + `<p class="ccp-note">${esc(t(`Atención: en ${cfg.city} circula otro coche del mismo modelo, cobrizo, con una matrícula parecida.`, `Careful: another car of the same model, copper red, with a similar plate, drives around ${cfg.city}.`))}</p>` },
         { kicker, title: t("Los equipos de esta clase", "This class's teams"),
           html: `<table><thead><tr><th>${t("Equipo", "Team")}</th><th>${t("Dossier", "Dossier")}</th><th>${t("Estudiantes", "Students")}</th></tr></thead><tbody>${R.teams.map((x) => `<tr><td>${x.n}</td><td>${x.role}</td><td>${x.size}</td></tr>`).join("")}</tbody></table>`
-            + `<p class="ccp-note">${esc(t("Vuestro dossier es reservado: no lo enseñéis a otros equipos antes de la reunión.", "Your dossier is confidential: do not show it to other teams before the meeting."))}</p>` },
+            + `<p class="ccp-note">${esc(t("Cada equipo recibe un solo paquete: nombrad a un custodio que lo guarde y lo traiga a la clase siguiente. Vuestro dossier es reservado: no lo enseñéis a otros equipos antes de la reunión.", "Each team receives a single packet: name a keeper who holds it and brings it to the next class. Your dossier is confidential: do not show it to other teams before the meeting."))}</p>` },
         { kicker, title: t("Para la clase siguiente", "For the next class"),
-          html: ul([t("La hoja del consultor completada: pruebas ordenadas, tabla de zonas, las dos gráficas y las preguntas.", "The consultant's worksheet completed: exhibits in order, zone table, the two graphs and the questions."), t("Dos afirmaciones que podáis defender y un punto que no podáis decidir.", "Two statements you can defend and one point you cannot decide.")]) },
+          html: ul([t("La hoja del consultor completada, una por equipo: pruebas ordenadas, tabla de zonas, las dos gráficas y las preguntas.", "The consultant's worksheet completed, one per team: exhibits in order, zone table, the two graphs and the questions."), t("Dos afirmaciones que podáis defender y un punto que no podáis decidir.", "Two statements you can defend and one point you cannot decide.")]) },
         { kicker, title: t("La clase de cierre", "The closing class"),
           html: `<table><thead><tr><th>${t("Minutos", "Minutes")}</th><th>${t("Qué hacemos", "What we do")}</th></tr></thead><tbody>` + t([["15", "Reunión de coordinación: comparar los dossieres prueba a prueba."], ["20", "El sobre: continuidad en el túnel, el modelo e(t), n(t) y la hoja de trabajo."], ["10", "Cada equipo expone el punto en que falló su dossier."], ["5", "Pregunta individual."]], [["15", "Coordination meeting: compare the dossiers exhibit by exhibit."], ["20", "The envelope: continuity in the tunnel, the model e(t), n(t) and the worksheet."], ["10", "Each team presents the point where its dossier failed."], ["5", "Individual question."]]).map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("") + "</tbody></table>" },
       ];
@@ -638,16 +638,56 @@
       .replace(/π/g, "pi").replace(/−/g, "-").replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
   }
 
-  function footer(doc, label) {
+  /**
+   * Footer of every portrait page, as in the shared kit (cc-pdf.js): rule; left, the document
+   * and "Calculus Cases"; right, who receives the page ("Para: Equipo A · 1 por equipo") and its
+   * page within the document. `parts` lists [{label, to, teacher, pages}] in page order, so that
+   * in packets and in the complete file every page carries its own document's name, recipient and
+   * numbering. The recipient names the role, never the team numbers: nobody is told which teams
+   * share a file.
+   */
+  function footer(doc, parts) {
     const n = doc.getNumberOfPages();
+    const pageOf = [];
+    parts.forEach((sg) => { for (let k = 1; k <= sg.pages; k += 1) pageOf.push({ sg, k }); });
     for (let p = 1; p <= n; p += 1) {
       doc.setPage(p);
       const w = doc.internal.pageSize.getWidth(), h = doc.internal.pageSize.getHeight();
+      if (w > h) continue;   // projected slides carry their own footer
+      const at = pageOf[p - 1] || { sg: parts[parts.length - 1] || { label: "" }, k: p }, sg = at.sg;
       doc.setDrawColor(...CC.rule).setLineWidth(0.2).line(18, h - 12, w - 18, h - 12);
-      doc.setFont("helvetica", "normal").setFontSize(8).setTextColor(...CC.muted)
-        .text(safe(`${label} · ${t("Calculus Cases · Material educativo ficticio", "Calculus Cases · Fictional educational material")}`), 18, h - 7);
-      doc.text(`${p}/${n}`, w - 18, h - 7, { align: "right" });
+      // right: recipient and page within the document
+      const num = `${at.k}/${sg.pages || n}`;
+      doc.setFont("helvetica", "normal").setFontSize(8).setTextColor(...CC.muted).text(num, w - 18, h - 7, { align: "right" });
+      let right = w - 18 - doc.getTextWidth(num) - 4;
+      const to = sg.teacher ? (sg.to || t("Solo profesorado · no se reparte", "Teacher only · not handed out")) : sg.to;
+      if (to) {
+        // "Para:" and the recipient placed from the left, so the space between them is measured,
+        // not left to a trailing space in right-aligned text
+        const head = t("Para:", "For:");
+        doc.setFont("helvetica", "bold").setFontSize(8);
+        const tw = doc.getTextWidth(safe(to));
+        doc.setFont("helvetica", "normal");
+        const gap = doc.getTextWidth(" "), hw = doc.getTextWidth(head);
+        right -= tw;
+        doc.setTextColor(...CC.muted).text(head, right - gap - hw, h - 7);
+        doc.setFont("helvetica", "bold").setTextColor(...(sg.teacher ? CC.stamp : CC.blue)).text(safe(to), right, h - 7);
+        right -= gap + hw + 5;
+      }
+      // left: document and series, shortened if it would run into the recipient
+      doc.setFont("helvetica", "normal").setFontSize(8).setTextColor(...CC.muted);
+      const room = right - 18, base = safe(`${sg.label || ""} · Calculus Cases`);
+      const full = `${base} · ${t("Material educativo ficticio", "Fictional educational material")}`;
+      let left = doc.getTextWidth(full) <= room ? full : base;
+      while (left.length > 8 && doc.getTextWidth(left) > room) left = left.slice(0, -2).trimEnd() + "…";
+      doc.text(left, 18, h - 7);
     }
+  }
+
+  /** Footer part of one document: its number and name, who receives it and its pages. */
+  function part(spec, pages) {
+    const to = spec.teacher ? t("Solo profesorado · no se reparte", "Teacher only · not handed out") : (spec.to ? spec.to() : "");
+    return { label: `${spec.n ? spec.n + " " : ""}${spec.title()}`, to, teacher: !!spec.teacher, pages };
   }
 
   // ---------------------------------------------------------------- shared texts
@@ -675,27 +715,35 @@
   }
   const room = () => state.room || classroom(24);
   const P = {
-    everyone: () => t("Todos los estudiantes (igual para todos)", "Every student (the same for all)"),
-    perStudent: () => t(`${room().students} (1 por estudiante)`, `${room().students} (1 per student)`),
-    phase1: () => t("Final de la clase 1, en el paquete de la fase 1", "End of class 1, in the phase 1 packet"),
+    everyone: () => t("Todos los equipos (igual para todos)", "Every team (the same for all)"),
+    perTeam: () => t(`${room().teams.length} (1 por equipo)`, `${room().teams.length} (1 per team)`),
+    teamsOf: (tm) => room().byRole[tm].map((x) => x.n).join(", "),
+    phase1: () => t("Final de la clase 1, en el paquete del equipo", "End of class 1, in the team's packet"),
     teacher: () => t("Solo para ti", "For you only"),
     one: () => t("1", "1"),
     beforeClass: () => t("Antes de la clase 1; no circula", "Before class 1; it does not circulate")
   };
+  // footer recipients (print-by-group rule: everything per team, the role named, never the team numbers)
+  const TO = {
+    all: () => t("Todos los equipos · 1 por equipo", "Every team · 1 per team"),
+    team: (tm) => t(`Equipo ${tm} · 1 por equipo`, `Team ${tm} · 1 per team`),
+    envelope: () => t("Todos los equipos · 1 por equipo, en su sobre", "Every team · 1 per team, in its envelope"),
+    acetate: () => t("Cada equipo · 1 acetato por equipo", "Each team · 1 acetate per team")
+  };
   const DOCS = [
     { id: "print", n: "", teacher: true, title: () => t("Guía de impresión y reparto", "Printing and distribution guide"),
       file: () => t("LEEME_guia_de_impresion_y_reparto.pdf", "README_printing_and_distribution_guide.pdf"), render: renderPrintGuide },
-    { id: "briefing", n: "00", title: () => t("Apertura del expediente", "Case file opening"), render: renderBriefing,
-      print: () => ({ who: P.everyone(), copies: P.perStudent(), how: t("Doble cara; en color si es posible (la guía visual son fotografías)", "Double-sided; in colour if possible (the visual guide is photographs)"), when: P.phase1() }) },
-    { id: "map", n: "01", title: () => t("Plano de seguimiento y registro de cámaras", "Tracking map and camera register"), render: renderMap,
-      print: () => ({ who: P.everyone(), copies: P.perStudent(), how: t("Al 100 %, sin «ajustar a la página», para que la transparencia coincida; en color si es posible", "At 100%, without \"fit to page\", so that the transparency matches; in colour if possible"), when: P.phase1() }) },
-    ...TEAMS.map((tm, k) => ({ id: `dossier-${tm}`, n: `1${k}`, team: tm, title: () => t(`Dossier fotográfico · Equipo ${tm}`, `Photographic dossier · Team ${tm}`), render: (w, d, c, A) => renderDossier(w, d, c, A, tm),
-      print: () => ({ who: t(`Equipo ${tm}`, `Team ${tm}`), copies: t(`${room().students_of(tm)} (1 por estudiante; equipos ${room().byRole[tm].map((x) => x.n).join(", ")})`, `${room().students_of(tm)} (1 per student; teams ${room().byRole[tm].map((x) => x.n).join(", ")})`), how: t("En color: el tono del coche (burdeos o cobrizo) es una prueba; doble cara", "In colour: the shade of the car (burgundy or copper) is evidence; double-sided"), when: P.phase1() }) })),
-    ...TEAMS.map((tm, k) => ({ id: `sheet1-${tm}`, n: `2${k}`, team: tm, title: () => t(`Hoja de investigación (fase 1) · Equipo ${tm}`, `Investigation worksheet (phase 1) · Team ${tm}`), render: (w, d, c, A) => renderSheet1(w, d, c, A, tm),
-      print: () => ({ who: t(`Equipo ${tm}`, `Team ${tm}`), copies: t(`${room().students_of(tm)} (1 por estudiante); cada equipo entrega una completa`, `${room().students_of(tm)} (1 per student); each team hands in one completed copy`), how: t("Doble cara; blanco y negro", "Double-sided; black and white"), when: t("Final de la clase 1; vuelve completa al empezar la clase 2", "End of class 1; back, completed, at the start of class 2") }) })),
-    { id: "phase2", n: "30", title: () => t("Fase 2 · El modelo de la trayectoria", "Phase 2 · The trajectory model"), render: renderPhase2,
-      print: () => ({ who: P.everyone(), copies: t(`${room().students} (1 por estudiante), en ${room().teams.length} sobres cerrados, uno por equipo`, `${room().students} (1 per student), in ${room().teams.length} sealed envelopes, one per team`), how: t("Doble cara; en color si es posible (gráficas y ruta sobre el plano)", "Double-sided; in colour if possible (graphs and route on the map)"), when: t("Clase 2, después de la reunión de coordinación", "Class 2, after the coordination meeting") }) },
-    { id: "overlay", n: "31", title: () => t("Transparencia de la ruta", "Transparency of the route"), render: renderOverlay,
+    { id: "briefing", n: "00", count: () => room().teams.length, title: () => t("Apertura del expediente", "Case file opening"), render: renderBriefing, to: TO.all,
+      print: () => ({ who: P.everyone(), copies: P.perTeam(), how: t("Doble cara; en color si es posible (la guía visual son fotografías)", "Double-sided; in colour if possible (the visual guide is photographs)"), when: P.phase1() }) },
+    { id: "map", n: "01", count: () => room().teams.length, title: () => t("Plano de seguimiento y registro de cámaras", "Tracking map and camera register"), render: renderMap, to: TO.all,
+      print: () => ({ who: P.everyone(), copies: P.perTeam(), how: t("Al 100 %, sin «ajustar a la página», para que la transparencia coincida; en color si es posible", "At 100%, without \"fit to page\", so that the transparency matches; in colour if possible"), when: P.phase1() }) },
+    ...TEAMS.map((tm, k) => ({ id: `dossier-${tm}`, n: `1${k}`, team: tm, count: () => room().byRole[tm].length, title: () => t(`Dossier fotográfico · Equipo ${tm}`, `Photographic dossier · Team ${tm}`), render: (w, d, c, A) => renderDossier(w, d, c, A, tm), to: () => TO.team(tm),
+      print: () => ({ who: t(`Equipo ${tm}`, `Team ${tm}`), copies: t(`${room().byRole[tm].length} (1 por equipo: ${P.teamsOf(tm)})`, `${room().byRole[tm].length} (1 per team: ${P.teamsOf(tm)})`), how: t("En color: el tono del coche (burdeos o cobrizo) es una prueba; doble cara", "In colour: the shade of the car (burgundy or copper) is evidence; double-sided"), when: P.phase1() }) })),
+    ...TEAMS.map((tm, k) => ({ id: `sheet1-${tm}`, n: `2${k}`, team: tm, count: () => room().byRole[tm].length, title: () => t(`Hoja de investigación (fase 1) · Equipo ${tm}`, `Investigation worksheet (phase 1) · Team ${tm}`), render: (w, d, c, A) => renderSheet1(w, d, c, A, tm), to: () => TO.team(tm),
+      print: () => ({ who: t(`Equipo ${tm}`, `Team ${tm}`), copies: t(`${room().byRole[tm].length} (1 por equipo: ${P.teamsOf(tm)}); el equipo la entrega completa`, `${room().byRole[tm].length} (1 per team: ${P.teamsOf(tm)}); the team hands it in completed`), how: t("Doble cara; blanco y negro", "Double-sided; black and white"), when: t("Final de la clase 1; vuelve completa al empezar la clase 2", "End of class 1; back, completed, at the start of class 2") }) })),
+    { id: "phase2", n: "30", count: () => room().teams.length, title: () => t("Fase 2 · El modelo de la trayectoria", "Phase 2 · The trajectory model"), render: renderPhase2, to: TO.envelope,
+      print: () => ({ who: P.everyone(), copies: t(`${room().teams.length} (1 por equipo), cada una en el sobre cerrado de su equipo`, `${room().teams.length} (1 per team), each in its team's sealed envelope`), how: t("Doble cara; en color si es posible (gráficas y ruta sobre el plano)", "Double-sided; in colour if possible (graphs and route on the map)"), when: t("Clase 2, después de la reunión de coordinación", "Class 2, after the coordination meeting") }) },
+    { id: "overlay", n: "31", count: () => room().teams.length, title: () => t("Transparencia de la ruta", "Transparency of the route"), render: renderOverlay, to: TO.acetate,
       print: () => ({ who: t("Cada equipo", "Each team"), copies: t(`${room().teams.length} acetatos (1 por equipo), dentro del sobre`, `${room().teams.length} acetates (1 per team), inside the envelope`), how: t("En acetato para impresora, al 100 %, sin «ajustar a la página», en el mismo papel que el plano. Sin acetatos, no la imprimas: la ruta sobre el plano del documento 30 cumple la misma función", "On printer acetate, at 100%, without \"fit to page\", on the same paper size as the map. Without acetate, do not print it: the route over the map in document 30 does the same job"), when: t("Clase 2, con el sobre", "Class 2, with the envelope") }) },
     { id: "guide", n: "90", teacher: true, title: () => t("Guía docente", "Teacher guide"), render: renderGuide,
       print: () => ({ who: P.teacher(), copies: P.one(), how: t("Doble cara; blanco y negro", "Double-sided; black and white"), when: t("Antes de la clase 1", "Before class 1") }) },
@@ -706,9 +754,9 @@
   ];
   const BUNDLES = [
     ...TEAMS.map((tm) => ({ id: `team-${tm}`, label: t(`Equipo ${tm} · fase 1`, `Team ${tm} · phase 1`), docs: ["briefing", "map", `dossier-${tm}`, `sheet1-${tm}`],
-      use: () => t(`${room().students_of(tm)} copias, 1 por estudiante de los equipos ${room().byRole[tm].map((x) => x.n).join(", ")} (papel ${tm}), en el lanzamiento`, `${room().students_of(tm)} copies, 1 per student of teams ${room().byRole[tm].map((x) => x.n).join(", ")} (role ${tm}), at the launch`) })),
+      use: () => { const k = room().byRole[tm].length; return t(`${k} ${k === 1 ? "copia" : "copias"}, 1 por equipo (${k === 1 ? "equipo" : "equipos"} ${P.teamsOf(tm)}, papel ${tm}), para su custodio, en el lanzamiento`, `${k} ${k === 1 ? "copy" : "copies"}, 1 per team (${k === 1 ? "team" : "teams"} ${P.teamsOf(tm)}, role ${tm}), for its keeper, at the launch`); } })),
     { id: "phase2", label: t("Fase 2 · para todos los equipos", "Phase 2 · for every team"), docs: ["phase2", "overlay"],
-      use: () => t("1 por estudiante, en el sobre; su última página es la transparencia: imprímela aparte en acetato, una por equipo", "1 per student, in the envelope; its last page is the transparency: print that one separately on acetate, one per team") },
+      use: () => t(`${room().teams.length} copias, 1 por equipo, en su sobre; su última página es la transparencia: imprímela aparte en acetato`, `${room().teams.length} copies, 1 per team, in its envelope; its last page is the transparency: print that one separately on acetate`) },
     { id: "teacher", label: t("Paquete docente", "Teacher packet"), docs: ["print", "guide", "solution", "inventory", "phase2", "overlay"],
       use: () => t("1, para ti", "1, for you") }
   ];
@@ -716,19 +764,21 @@
   function buildDoc(spec, cfg, A) {
     const doc = newDoc(cfg);
     spec.render(writer(doc, cfg, A), doc, cfg, A, spec);
-    footer(doc, spec.title());
+    footer(doc, [part(spec, doc.getNumberOfPages())]);
     const fileName = spec.file ? spec.file() : `${spec.n}_${stem(spec.title())}.pdf`;
     return { id: spec.id, label: spec.title(), teacher: spec.teacher, fileName, pages: doc.getNumberOfPages(), blob: doc.output("blob") };
   }
 
   function buildBundle(bundle, cfg, A) {
-    const doc = newDoc(cfg);
+    const doc = newDoc(cfg), parts = [];
     bundle.docs.forEach((id, k) => {
+      const before = k ? doc.getNumberOfPages() : 0;
       if (k) doc.addPage(cfg.format, "portrait");
       const spec = DOCS.find((d) => d.id === id);
       spec.render(writer(doc, cfg, A), doc, cfg, A, spec);
+      parts.push(part(spec, doc.getNumberOfPages() - before));
     });
-    footer(doc, bundle.label);
+    footer(doc, parts);
     return { id: bundle.id, label: bundle.label, fileName: `${stem(cfg.city)}_${stem(bundle.label)}.pdf`, blob: doc.output("blob") };
   }
 
@@ -1200,22 +1250,26 @@
     w.meta([
       [t("Papel", "Paper"), t(`${paper}, todas las páginas en vertical`, `${paper}, every page portrait`)],
       [t("Generación", "Generation"), `${cfg.city} · ${cfg.plate} / ${cfg.alt} · ${cfg.start}, ${cfg.dateLabel}`],
+      [t("Clase", "Class"), t(`${room().students} estudiantes: ${room().teams.length} equipos (${room().teams.map((x) => x.size).join(", ")})`, `${room().students} students: ${room().teams.length} teams (${room().teams.map((x) => x.size).join(", ")})`)],
       [t("Documentos", "Documents"), t(`${DOCS.length - 1} documentos y ${BUNDLES.length} paquetes`, `${DOCS.length - 1} documents and ${BUNDLES.length} packets`)]
     ]);
+    const dossierPages = TEAMS.reduce((s, tm) => s + room().byRole[tm].length * Number(pages(`dossier-${tm}`) || 0), 0);
     w.heading(t("1. Antes de imprimir", "1. Before printing"));
     w.bullets(t([
+      "Se imprime por equipos: todo el material del alumnado va una copia por equipo. Cada equipo nombra a un custodio, que guarda el paquete, se lo lleva a casa y lo trae a la clase 2; el equipo entrega una sola hoja completa. Ningún documento de este caso se trabaja a solas: la pregunta individual de cierre se lee o se proyecta y se responde en una hoja en blanco.",
       "Imprime todo de la misma generación: las fotografías, las hojas y la solución de una generación coinciden entre sí. Si cambias la configuración, vuelve a imprimirlo todo.",
       "Escala: siempre al 100 % («tamaño real»), nunca «ajustar a la página». El plano (documento 01) y la transparencia (documento 31) tienen que coincidir al superponerse.",
       "Orientación: todas las páginas son verticales. El plano, sus detalles y la transparencia van girados dentro de la hoja; imprímelos en vertical, sin rotar.",
       "Caras: a doble cara por el borde largo, salvo la transparencia, que va en acetato y por una sola cara.",
-      "Color: imprescindible en los dossieres fotográficos (el tono del coche es una prueba); recomendable en la apertura, el plano y el sobre de la fase 2. El resto, en blanco y negro.",
+      `Color: imprescindible solo en los dossieres fotográficos, porque el tono del coche es una prueba (con una copia por equipo, ${dossierPages} páginas en color); en la apertura, el plano y el sobre de la fase 2 ayuda, pero se entienden en blanco y negro. El resto, en blanco y negro.`,
       "Grapa cada documento por separado o cada paquete de la web, según imprimas por documentos (sección 2) o por paquetes (sección 3)."
     ], [
+      "Print by team: all the students' material goes one copy per team. Each team names a keeper, who holds the packet, takes it home and brings it to class 2; the team hands in a single completed sheet. No document in this case is worked alone: the individual closing question is read out or projected and answered on a blank sheet.",
       "Print everything from the same generation: the photographs, the worksheets and the solution of one generation agree with each other. If you change the configuration, print everything again.",
       "Scale: always at 100% (\"actual size\"), never \"fit to page\". The map (document 01) and the transparency (document 31) must match when overlaid.",
       "Orientation: every page is portrait. The map, its details and the transparency are turned inside the sheet; print them portrait, without rotating.",
       "Sides: double-sided along the long edge, except the transparency, which goes on acetate, one side only.",
-      "Colour: essential for the photographic dossiers (the shade of the car is evidence); advisable for the opening, the map and the phase 2 envelope. The rest, black and white.",
+      `Colour: essential only for the photographic dossiers, because the shade of the car is evidence (with one copy per team, ${dossierPages} pages in colour); it helps in the opening, the map and the phase 2 envelope, but they can be read in black and white. The rest, black and white.`,
       "Staple each document separately or each packet from the website, depending on whether you print by document (section 2) or by packet (section 3)."
     ]));
     w.heading(t("2. Documento a documento", "2. Document by document"), 40);
@@ -1231,10 +1285,13 @@
       const name = d.title().replace(/ · (Equipo|Team) [A-Z]$/, "");
       rows.push([`${group[0].n}–${group[group.length - 1].n} ${name} · ${TEAMS.join(", ")}`, ps.length === 1 ? t(`${ps[0]} cada uno`, `${ps[0]} each`) : ps.join(" / "),
         t("Cada equipo, el de su letra", "Each team, its own letter"),
-        t(`1 por estudiante: ${TEAMS.map((r) => `${r}, ${room().students_of(r)}`).join("; ")}`, `1 per student: ${TEAMS.map((r) => `${r}, ${room().students_of(r)}`).join("; ")}`), pr.how, pr.when]);
+        t(`1 por equipo: ${TEAMS.map((r) => `${r}, ${room().byRole[r].length}`).join("; ")}`, `1 per team: ${TEAMS.map((r) => `${r}, ${room().byRole[r].length}`).join("; ")}`), pr.how, pr.when]);
     });
     w.table([t("Documento", "Document"), t("Págs.", "Pages"), t("Quién lo recibe", "Who receives it"), t("Copias", "Copies"), t("Cómo se imprime", "How to print"), t("Cuándo", "When")],
       rows, [31, 12, 29, 27, 45, 31], { zebra: true });
+    const sheets = DOCS.filter((d) => d.count).reduce((s, d) => s + d.count() * Number(pages(d.id) || 0), 0);
+    if (sheets) w.paragraph(t(`En total, sin el material docente: ${sheets} páginas (${room().teams.length} de ellas, la transparencia en acetato), ${(sheets / Math.max(1, room().students)).toFixed(1).replace(".", ",")} páginas por estudiante. Añade solo una copia de reserva de cada documento, no una por equipo.`,
+      `In total, without the teacher's material: ${sheets} pages (${room().teams.length} of them the transparency on acetate), ${(sheets / Math.max(1, room().students)).toFixed(1)} pages per student. Add just one spare copy of each document, not one per team.`), { size: 9.5, italic: true });
     w.paragraph(t("Con más de tres equipos se repiten los papeles A, B y C, sin decir a nadie qué equipos comparten expediente: cada equipo nuevo recibe los documentos de su letra.",
       "With more than three teams, roles A, B and C are repeated without telling anyone which teams share a file: each new team receives the documents of its letter."), { size: 9.5, italic: true });
     w.heading(t("3. Los paquetes de la web", "3. The packets on the website"), 30);
@@ -1246,30 +1303,30 @@
       [38, 38, 12, 86], { zebra: true });
     w.heading(t("4. Reparto paso a paso", "4. Hand-outs step by step"), 30);
     w.bullets(t([
-      "Antes de la clase 1. Imprime un paquete de la fase 1 por estudiante (el de su equipo), el paquete docente y los sobres de la fase 2: uno por equipo, con un ejemplar del documento 30 para cada estudiante y la transparencia. Cierra los sobres.",
-      "Final de la clase 1 (15–20 min). Después de la pregunta de diagnóstico y de leer la apertura en voz alta, forma los equipos y entrega a cada estudiante el paquete de la fase 1 de su equipo. Recuerda las normas: el dossier no se enseña a otros equipos y la hoja vuelve completa.",
-      "En casa. Cada equipo trabaja con su paquete y prepara la hoja de investigación.",
+      "Antes de la clase 1. Imprime un paquete de la fase 1 por equipo (el de su letra), el paquete docente y los sobres de la fase 2: uno por equipo, con un ejemplar del documento 30 y la transparencia. Cierra los sobres. Guarda aparte una copia de reserva de cada documento.",
+      "Final de la clase 1 (15–20 min). Después de la pregunta de diagnóstico y de leer la apertura en voz alta, forma los equipos; cada uno nombra a su custodio, que recibe el paquete de la fase 1 del equipo. Recuerda las normas: el dossier no se enseña a otros equipos, el custodio trae el paquete a la clase 2 y la hoja vuelve completa.",
+      "En casa. Cada equipo trabaja en grupo, en persona o a distancia, y prepara una sola hoja de investigación. Puedes colgar la apertura y el plano (00 y 01) en el aula virtual; el dossier no, porque cada equipo tiene el suyo: el equipo puede recortar las tarjetas y repartirse las pruebas, o fotografiarlas para compartirlas solo dentro del equipo.",
       "Clase 2, reunión de coordinación (15 min). Los equipos comparan sus dossieres con las hojas completas; los sobres siguen cerrados.",
-      "Clase 2, el sobre (20 min). Entrega un sobre a cada equipo: el documento 30 para cada estudiante y la transparencia para superponer al plano.",
-      "Clase 2, exposición y cierre. La pregunta individual de cierre está en la solución (documento 91): se lee o se proyecta, no hay hoja para ella.",
+      "Clase 2, el sobre (20 min). Entrega un sobre a cada equipo: el documento 30 y la transparencia para superponer al plano. El equipo rellena una sola hoja de trabajo.",
+      "Clase 2, exposición y cierre. La pregunta individual de cierre está en la solución (documento 91): se lee o se proyecta y cada estudiante la responde en una hoja en blanco o en su libreta; no se imprime.",
       "La guía docente, la solución y el inventario no salen de tus manos."
     ], [
-      "Before class 1. Print one phase 1 packet per student (their team's), the teacher packet and the phase 2 envelopes: one per team, with a copy of document 30 for each student and the transparency. Seal the envelopes.",
-      "End of class 1 (15–20 min). After the diagnostic question and reading the opening aloud, form the teams and give each student the phase 1 packet of their team. Recall the rules: the dossier is not shown to other teams and the worksheet comes back completed.",
-      "At home. Each team works with its packet and prepares the investigation worksheet.",
+      "Before class 1. Print one phase 1 packet per team (the one for its letter), the teacher packet and the phase 2 envelopes: one per team, with a copy of document 30 and the transparency. Seal the envelopes. Keep one spare copy of each document aside.",
+      "End of class 1 (15–20 min). After the diagnostic question and reading the opening aloud, form the teams; each one names a keeper, who receives the team's phase 1 packet. Recall the rules: the dossier is not shown to other teams, the keeper brings the packet to class 2 and the worksheet comes back completed.",
+      "At home. Each team works together, in person or remotely, and prepares a single investigation worksheet. You can post the opening and the map (00 and 01) on the virtual classroom; not the dossier, because each team has its own: the team can cut out the cards and share out the exhibits, or photograph them to share only within the team.",
       "Class 2, coordination meeting (15 min). The teams compare their dossiers with the completed worksheets; the envelopes stay sealed.",
-      "Class 2, the envelope (20 min). Give each team an envelope: document 30 for each student and the transparency to lay over the map.",
-      "Class 2, presentation and close. The individual closing question is in the solution (document 91): read it out or project it; there is no sheet for it.",
+      "Class 2, the envelope (20 min). Give each team an envelope: document 30 and the transparency to lay over the map. The team fills in a single worksheet.",
+      "Class 2, presentation and close. The individual closing question is in the solution (document 91): read it out or project it, and each student answers on a blank sheet or in their notebook; nothing is printed for it.",
       "The teacher guide, the solution and the inventory stay with you."
     ]), true);
     w.heading(t("5. Material adicional", "5. Additional material"), 24);
     w.bullets(t([
-      "Sobres: uno por equipo.",
+      "Sobres: uno por equipo, solo para la fase 2, que no debe verse antes de la reunión.",
       "Acetatos para impresora: uno por equipo, del tipo que admita tu impresora (láser o de tinta). Sin acetatos, la ruta impresa sobre el plano del documento 30 cumple la misma función.",
       "Tijeras, si se quiere: las tarjetas del dossier se pueden recortar para ordenarlas sobre la mesa. Díselo a los equipos al repartir.",
       "Grapadora."
     ], [
-      "Envelopes: one per team.",
+      "Envelopes: one per team, only for phase 2, which must not be seen before the meeting.",
       "Printer acetate: one per team, of the kind your printer accepts (laser or inkjet). Without acetate, the route printed over the map in document 30 does the same job.",
       "Scissors, if wanted: the dossier cards can be cut out to order them on the table. Tell the teams when you hand them out.",
       "Stapler."
@@ -1325,13 +1382,13 @@
     ]));
     w.heading(t("Material de esta generación", "Material in this generation"));
     w.bullets(t([
-      `Fase 1, para trabajar en casa (distinta para cada equipo): apertura, plano con detalles y registro de cámaras, dossier fotográfico (${state.data.slots.length} registros) y hoja de investigación del consultor, a medio completar.`,
-      "Fase 2, el sobre (igual para todos): hipótesis de continuidad, modelo M (la columna e y la cota n) con las notas manuscritas del consultor, la ruta sobre el plano, las gráficas de e y de n frente al tiempo, el registro automático g y la hoja de trabajo; y la transparencia, para superponer al plano.",
+      `Fase 1, para trabajar en casa (distinta para cada equipo; una copia por equipo): apertura, plano con detalles y registro de cámaras, dossier fotográfico (${state.data.slots.length} registros) y hoja de investigación del consultor, a medio completar.`,
+      "Fase 2, el sobre (igual para todos; uno por equipo): hipótesis de continuidad, modelo M (la columna e y la cota n) con las notas manuscritas del consultor, la ruta sobre el plano, las gráficas de e y de n frente al tiempo, el registro automático g y la hoja de trabajo; y la transparencia, para superponer al plano.",
       "Profesorado: esta guía, la solución y el inventario.",
       "Qué imprimir, cómo, cuántas copias y cuándo se entrega cada documento: «Guía de impresión y reparto», que acompaña a esta generación."
     ], [
-      `Phase 1, worked at home (different for each team): opening, map with details and camera register, photographic dossier (${state.data.slots.length} records) and the consultant's half-completed investigation worksheet.`,
-      "Phase 2, the envelope (the same for everyone): continuity hypothesis, model M (the column e and the northing n) with the consultant's handwritten notes, the route on the map, the graphs of e and n against time, the automatic record g and the worksheet; and the transparency, to lay over the map.",
+      `Phase 1, worked at home (different for each team; one copy per team): opening, map with details and camera register, photographic dossier (${state.data.slots.length} records) and the consultant's half-completed investigation worksheet.`,
+      "Phase 2, the envelope (the same for everyone; one per team): continuity hypothesis, model M (the column e and the northing n) with the consultant's handwritten notes, the route on the map, the graphs of e and n against time, the automatic record g and the worksheet; and the transparency, to lay over the map.",
       "Teacher: this guide, the solution and the inventory.",
       "What to print, how, how many copies and when each document is handed out: the \"Printing and distribution guide\" that comes with this generation."
     ]));
@@ -1344,15 +1401,15 @@
       "La parte mecánica (calcular instantes, localizar cámaras, comprobar matrículas) se hace en casa; la clase se reserva para discutir. La hoja del consultor llega con las diez primeras pruebas pasadas a limpio, como ejemplo de cómo se hace; el resto lo completa el equipo.",
       "The mechanical part (computing instants, locating cameras, checking plates) is done at home; class time is kept for discussion. The consultant's worksheet arrives with the first ten exhibits written up, as an example of how it is done; the team completes the rest."));
     w.table([t("Momento", "When"), t("Tiempo", "Time"), t("Acción", "Action")], t([
-      ["Clase 1 · final", "15–20 min", "Pregunta de diagnóstico. Lectura de la apertura en voz alta: la persecución, la pregunta del caso, la matrícula buscada, la cuadrícula del plano y las dos coordenadas del coche, la columna e(t) y la cota n(t). Formar los equipos y entregar un paquete de la fase 1 a cada estudiante. Normas: el dossier no se enseña a otros equipos y la hoja se trae completa."],
-      ["En casa", "1 h aprox. por equipo", "Completar el registro del consultor, comprobar todas las matrículas, ordenar las pruebas, rellenar la tabla de zonas, situar las pruebas en las dos gráficas, proponer fórmulas para la columna y la cota en los dos primeros tramos y preparar dos afirmaciones defendibles y un punto indecidible. Conviene repartirse las pruebas dentro del equipo."],
+      ["Clase 1 · final", "15–20 min", "Pregunta de diagnóstico. Lectura de la apertura en voz alta: la persecución, la pregunta del caso, la matrícula buscada, la cuadrícula del plano y las dos coordenadas del coche, la columna e(t) y la cota n(t). Formar los equipos; cada uno nombra a un custodio, que recibe el paquete de la fase 1 del equipo (uno por equipo). Normas: el dossier no se enseña a otros equipos, el custodio trae el paquete y la hoja se trae completa."],
+      ["En casa", "1 h aprox. por equipo", "Completar el registro del consultor, comprobar todas las matrículas, ordenar las pruebas, rellenar la tabla de zonas, situar las pruebas en las dos gráficas, proponer fórmulas para la columna y la cota en los dos primeros tramos y preparar dos afirmaciones defendibles y un punto indecidible. Conviene repartirse las pruebas dentro del equipo: se pueden recortar las tarjetas del dossier o fotografiar sus páginas, sin que salgan del equipo."],
       ["Clase 2 · coordinación", "15 min", "Comparar equipos por código de prueba. Descubrir la matrícula confundible, la detección sin imagen y la matrícula ilegible del equipo A; acordar qué valores son válidos, cuáles desconocidos y qué candidatos quedan."],
       ["Clase 2 · sobre", "20 min", "Abrir el sobre: hipótesis de continuidad y TVI en el túnel; después, el modelo M (la columna e y la cota n) y las notas del consultor que explican cómo lo dedujo (los dos primeros tramos de cada función ya los habrán propuesto ellos), la ruta sobre el plano y las dos gráficas, y el registro g. Los equipos rellenan la hoja de trabajo, primero la columna y después la cota, repartiéndose las filas."],
       ["Clase 2 · exposición", "10 min", "Cada equipo explica a la clase el punto donde falló su propio dossier: B, t = 6 (evitable en g); C, t = 8 (salto); A, t -> 10 (oscilación), o el túnel en la ruta introductoria. El docente cierra con lo que quede: el túnel y la asíntota."],
       ["Clase 2 · cierre", "5 min", "Pregunta individual sobre un fotograma que falta (ver solución). Ampliación para casa: la prueba de la oscilación con sucesiones."]
     ], [
-      ["Class 1 · end", "15–20 min", "Diagnostic question. Read the opening aloud: the pursuit, the question of the case, the wanted plate, the map grid and the car's two coordinates, the column e(t) and the northing n(t). Form the teams and give a phase 1 packet to every student. Rules: the dossier is not shown to other teams and the worksheet comes back completed."],
-      ["At home", "about 1 h per team", "Complete the consultant's record, check every plate, order the exhibits, fill the zone table, plot the exhibits on the two graphs, propose formulas for the column and the northing on the first two stretches and prepare two defensible statements and one undecidable point. Teams should share out the exhibits."],
+      ["Class 1 · end", "15–20 min", "Diagnostic question. Read the opening aloud: the pursuit, the question of the case, the wanted plate, the map grid and the car's two coordinates, the column e(t) and the northing n(t). Form the teams; each one names a keeper, who receives the team's phase 1 packet (one per team). Rules: the dossier is not shown to other teams, the keeper brings the packet back and the worksheet comes back completed."],
+      ["At home", "about 1 h per team", "Complete the consultant's record, check every plate, order the exhibits, fill the zone table, plot the exhibits on the two graphs, propose formulas for the column and the northing on the first two stretches and prepare two defensible statements and one undecidable point. Teams should share out the exhibits: they can cut out the dossier cards or photograph its pages, without them leaving the team."],
       ["Class 2 · coordination", "15 min", "Compare teams by exhibit code. Discover the look-alike plate, the detection without an image and team A's unreadable plate; agree which values are valid, which are unknown and which candidates remain."],
       ["Class 2 · envelope", "20 min", "Open the envelope: continuity hypothesis and IVT in the tunnel; then the model M (the column e and the northing n) and the consultant's notes explaining how he worked it out (they will already have proposed the first two pieces of each function), the route on the map and the two graphs, and the record g. Teams fill in the worksheet, first the column and then the northing, sharing out the rows."],
       ["Class 2 · presentation", "10 min", "Each team explains to the class the point where its own dossier failed: B, t = 6 (removable in g); C, t = 8 (jump); A, t -> 10 (oscillation), or the tunnel in the introductory route. The teacher closes with what is left: the tunnel and the asymptote."],

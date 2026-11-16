@@ -68,11 +68,13 @@
           "**El hallazgo** de vuestra prueba forense, en una frase y con su cálculo.",
           "**Los valores de vuestro plano** del tráiler, comprobados con sus reglas.",
           "**Dos preguntas** para los sospechosos que se puedan contrastar con un documento o un cálculo.",
+          "Un dosier por grupo: nombrad a un custodio que se lo lleve y lo traiga completo a la clase de cierre. En casa se trabaja en grupo, en persona o a distancia.",
           "El dosier es reservado: no lo enseñéis a otros grupos. Los sospechosos no enseñan su ficha.",
         ], [
           "**The finding** of your forensic exhibit, in one sentence and with its calculation.",
           "**The values of your shot** of the trailer, checked against its rules.",
           "**Two questions** for the suspects that can be checked against a document or a calculation.",
+          "One dossier per group: name a keeper who takes it home and brings it back completed to the closing class. At home you work as a group, in person or remotely.",
           "The dossier is confidential: do not show it to other groups. The suspects do not show their card.",
         ]) },
       { part: "close", kicker: kick, title: t("La clase de cierre", "The closing class"),

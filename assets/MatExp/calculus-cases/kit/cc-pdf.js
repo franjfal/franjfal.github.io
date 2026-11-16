@@ -340,16 +340,45 @@
   }
   const fmtTick = (v) => String(Math.round(v * 1000) / 1000);
 
-  function footer(doc, label, env) {
-    const n = doc.getNumberOfPages();
+  /**
+   * Footer of every portrait page: rule; left, the document and "Calculus Cases"; right, who
+   * receives the page ("Para: Equipo A") and its page within the document. `parts` is a label
+   * (one document) or a list [{label, to, teacher, pages}] in page order, for packets and the
+   * complete file, so that every printed page says to whom it is handed out.
+   */
+  function footer(doc, parts, env) {
+    const n = doc.getNumberOfPages(), t = env.t;
+    const list = Array.isArray(parts) ? parts : [{ label: parts, to: env.to, teacher: env.teacher, pages: n }];
+    const pageOf = [];
+    list.forEach((sg) => { for (let k = 1; k <= sg.pages; k += 1) pageOf.push({ sg, k }); });
     for (let p = 1; p <= n; p += 1) {
       doc.setPage(p);
       const w = doc.internal.pageSize.getWidth(), h = doc.internal.pageSize.getHeight();
       if (w > h) continue;   // projected slides carry their own footer
+      const at = pageOf[p - 1] || { sg: list[list.length - 1] || { label: "" }, k: p }, sg = at.sg;
       doc.setDrawColor(...CC.rule).setLineWidth(0.2).line(18, h - 12, w - 18, h - 12);
-      doc.setFont("SFSans", "normal").setFontSize(8).setTextColor(...CC.muted)
-        .text(`${TEX.plain(label)} · ${env.t("Calculus Cases · Material educativo ficticio", "Calculus Cases · Fictional educational material")}`, 18, h - 7);
-      doc.text(`${p}/${n}`, w - 18, h - 7, { align: "right" });
+      // right: recipient and page within the document
+      const num = `${at.k}/${sg.pages || n}`;
+      doc.setFont("SFSans", "normal").setFontSize(8).setTextColor(...CC.muted).text(num, w - 18, h - 7, { align: "right" });
+      let right = w - 18 - doc.getTextWidth(num) - 4;
+      const to = sg.teacher ? (sg.to || t("Solo profesorado · no se reparte", "Teacher only · not handed out")) : sg.to;
+      if (to) {
+        const head = t("Para: ", "For: ");
+        doc.setFont("SFSans", "bold").setFontSize(8);
+        const tw = doc.getTextWidth(TEX.plain(to));
+        doc.setTextColor(...(sg.teacher ? CC.stamp : CC.blue)).text(TEX.plain(to), right, h - 7, { align: "right" });
+        doc.setFont("SFSans", "normal");
+        right -= tw;
+        doc.setTextColor(...CC.muted).text(head, right, h - 7, { align: "right" });
+        right -= doc.getTextWidth(head) + 5;
+      }
+      // left: document and series, shortened if it would run into the recipient
+      doc.setFont("SFSans", "normal").setFontSize(8).setTextColor(...CC.muted);
+      const room = right - 18, base = `${TEX.plain(sg.label || "")} · Calculus Cases`;
+      const full = `${base} · ${t("Material educativo ficticio", "Fictional educational material")}`;
+      let left = doc.getTextWidth(full) <= room ? full : base;
+      while (left.length > 8 && doc.getTextWidth(left) > room) left = left.slice(0, -2).trimEnd() + "…";
+      doc.text(left, 18, h - 7);
     }
   }
 

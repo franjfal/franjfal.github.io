@@ -284,7 +284,7 @@
     w.table([t("Momento", "When"), t("Min", "Min"), t("Qué ocurre", "What happens")], t([
       ["Lanzamiento, al final de una clase", "3", "Dos preguntas de diagnóstico (diapositiva 4), por escrito y sin calculadora."],
       ["", "7", "Presentación proyectada (documento 00): el caso, el encargo del inspector jefe y los tres roles."],
-      ["", "5", "Diapositiva de los equipos: cada estudiante recibe su hoja (A, B o C) y el equipo acuerda cómo se reunirá."],
+      ["", "5", "Diapositiva de los equipos: cada equipo recibe una hoja A, una B y una C; cada especialista se queda la de su rol y el equipo acuerda cómo se reunirá."],
       ["", "3", "Qué traer a la clase de cierre y la regla de no enseñar las hojas."],
       ["En casa", "45–60", "Cada especialista trabaja su hoja a solas (15–20 min); después el equipo se reúne, en persona o en línea, e intercambia los datos de viva voz (30–40 min)."],
       ["Clase de cierre", "10", "Puesta en común: $P_3$, la tabla de errores y la corrección que propone cada equipo, en la pizarra."],
@@ -296,7 +296,7 @@
     ], [
       ["Launch, at the end of a class", "3", "Two entry questions (slide 4), in writing and without a calculator."],
       ["", "7", "Projected presentation (document 00): the case, the Chief Inspector's request and the three roles."],
-      ["", "5", "Slide of the teams: each student receives their sheet (A, B or C) and the team agrees how it will meet."],
+      ["", "5", "Slide of the teams: each team receives one sheet A, one B and one C; each specialist keeps the one for their role and the team agrees how it will meet."],
       ["", "3", "What to bring to the closing class and the rule of not showing the sheets."],
       ["At home", "45–60", "Each specialist works on their sheet alone (15–20 min); then the team meets, in person or online, and exchanges the data aloud (30–40 min)."],
       ["Closing class", "10", "Pooling: $P_3$, the table of errors and the correction each team proposes, on the board."],
@@ -535,7 +535,8 @@
     },
     context(cfg, t) {
       const T = teams(cfg.students), M = model(cfg.inputs);
-      const copies = { A: 0, B: 0, C: 0 }; T.forEach((g) => ROLES.forEach((r) => { copies[r] += g[r]; }));
+      // One sheet of each role per team: in a team of four the two students who share a role share its sheet.
+      const copies = { A: T.length, B: T.length, C: T.length };
       return { T, M, copies, N: { argen: clean(cfg.argen, "Marta Ibarra"), vektor: clean(cfg.vektor, "Óscar Valdés") } };
     },
     kicker: (X) => X.t("Calculus Cases · Caso 4 · La calculadora de Vektor", "Calculus Cases · Case 4 · The Vektor Calculator"),
@@ -543,18 +544,20 @@
       const { t, copies, T, room } = X, nT = T.length;
       const pr = (who, c, how, when) => ({ who, copies: c, how, when });
       const DS = t("Doble cara; blanco y negro", "Double-sided; black and white");
-      const per = (n, role) => t(`${n} (1 por especialista ${role})`, `${n} (1 per ${role} specialist)`);
+      const four = T.some((g) => g.size > 3);
+      const per = (n) => t(`${n} (1 por equipo${four ? "; en un equipo de cuatro la comparten los dos del mismo rol" : ""})`,
+        `${n} (1 per team${four ? "; in a team of four the two who share the role share it" : ""})`);
       return [
-        { id: "sheetA", n: "10", title: t("Hoja A · El archivo de Argen", "Sheet A · The Argen archive"), count: copies.A, render: sheetA,
-          print: pr(t("Especialistas de archivo (A)", "Archive specialists (A)"), per(copies.A, t("de archivo", "archive")), DS, t("Lanzamiento; vuelve a la clase de cierre", "Launch; back in the closing class")) },
-        { id: "sheetB", n: "11", title: t("Hoja B · El aparato incautado", "Sheet B · The seized device"), count: copies.B, render: sheetB,
-          print: pr(t("Especialistas de inspección (B)", "Inspection specialists (B)"), per(copies.B, t("de inspección", "inspection")), DS, t("Lanzamiento; vuelve a la clase de cierre", "Launch; back in the closing class")) },
-        { id: "sheetC", n: "12", title: t("Hoja C · Validación", "Sheet C · Validation"), count: copies.C, render: sheetC,
-          print: pr(t("Especialistas de validación (C)", "Validation specialists (C)"), per(copies.C, t("de validación", "validation")), DS, t("Lanzamiento; vuelve a la clase de cierre", "Launch; back in the closing class")) },
-        { id: "sheetD", n: "20", title: t("Hoja D · Las tiras y el dictamen", "Sheet D · The strips and the opinion"), count: nT, render: sheetD,
-          print: pr(t("Cada equipo", "Each team"), t(`${nT} (1 por equipo)`, `${nT} (1 per team)`), t("Una cara (la página 2 se recorta); blanco y negro", "Single-sided (page 2 is cut out); black and white"), t("Clase de cierre, después de la puesta en común", "Closing class, after the pooling")) },
-        { id: "check", n: "30", title: t("Comprobación individual", "Individual check"), count: room.students, render: check,
-          print: pr(t("Todos", "Everyone"), t(`${room.students} (1 por estudiante)`, `${room.students} (1 per student)`), t("Una cara; blanco y negro", "Single-sided; black and white"), t("Final de la clase de cierre", "End of the closing class")) },
+        { id: "sheetA", n: "10", to: t("Especialista A (archivo) · 1 por equipo", "Specialist A (archive) · 1 per team"), title: t("Hoja A · El archivo de Argen", "Sheet A · The Argen archive"), count: copies.A, render: sheetA,
+          print: pr(t("Especialista de archivo (A) de cada equipo", "Each team's archive specialist (A)"), per(copies.A), DS, t("Lanzamiento; vuelve a la clase de cierre", "Launch; back in the closing class")) },
+        { id: "sheetB", n: "11", to: t("Especialista B (inspección) · 1 por equipo", "Specialist B (inspection) · 1 per team"), title: t("Hoja B · El aparato incautado", "Sheet B · The seized device"), count: copies.B, render: sheetB,
+          print: pr(t("Especialista de inspección (B) de cada equipo", "Each team's inspection specialist (B)"), per(copies.B), DS, t("Lanzamiento; vuelve a la clase de cierre", "Launch; back in the closing class")) },
+        { id: "sheetC", n: "12", to: t("Especialista C (validación) · 1 por equipo", "Specialist C (validation) · 1 per team"), title: t("Hoja C · Validación", "Sheet C · Validation"), count: copies.C, render: sheetC,
+          print: pr(t("Especialista de validación (C) de cada equipo", "Each team's validation specialist (C)"), per(copies.C), DS, t("Lanzamiento; vuelve a la clase de cierre", "Launch; back in the closing class")) },
+        { id: "sheetD", n: "20", to: t("Cada equipo · 1 por equipo", "Each team · 1 per team"), title: t("Hoja D · Las tiras y el dictamen", "Sheet D · The strips and the opinion"), count: nT, render: sheetD,
+          print: pr(t("Cada equipo, en común", "Each team, together"), t(`${nT} (1 por equipo)`, `${nT} (1 per team)`), t("Una cara (la página 2 se recorta); blanco y negro", "Single-sided (page 2 is cut out); black and white"), t("Clase de cierre, después de la puesta en común", "Closing class, after the pooling")) },
+        { id: "check", n: "30", to: t("Cada estudiante · 1 por estudiante", "Each student · 1 per student"), title: t("Comprobación individual", "Individual check"), count: room.students, render: check,
+          print: pr(t("Cada estudiante, a solas", "Each student, alone"), t(`${room.students} (1 por estudiante), o ninguna si se proyecta`, `${room.students} (1 per student), or none if projected`), t("Una cara; blanco y negro", "Single-sided; black and white"), t("Final de la clase de cierre", "End of the closing class")) },
         { id: "guide", n: "90", teacher: true, title: t("Guía docente", "Teacher guide"), render: guideDoc, print: pr(t("Solo para ti", "For you only"), "1", DS, t("Antes del lanzamiento", "Before the launch")) },
         { id: "solution", n: "91", teacher: true, title: t("Solución", "Solution"), render: solution, print: pr(t("Solo para ti", "For you only"), "1", DS, t("Antes del lanzamiento; no circula", "Before the launch; it does not circulate")) },
       ];
@@ -562,11 +565,11 @@
     bundles(X) {
       const { t, copies, T, room } = X;
       return [
-        { id: "archive", label: t("Archivo · hoja A", "Archive · sheet A"), docs: ["sheetA"], use: t(`${copies.A} copias, 1 por especialista de archivo, en el lanzamiento`, `${copies.A} copies, 1 per archive specialist, at the launch`) },
-        { id: "inspection", label: t("Inspección · hoja B", "Inspection · sheet B"), docs: ["sheetB"], use: t(`${copies.B} copias, 1 por especialista de inspección, en el lanzamiento`, `${copies.B} copies, 1 per inspection specialist, at the launch`) },
-        { id: "validation", label: t("Validación · hoja C", "Validation · sheet C"), docs: ["sheetC"], use: t(`${copies.C} copias, 1 por especialista de validación, en el lanzamiento`, `${copies.C} copies, 1 per validation specialist, at the launch`) },
+        { id: "archive", label: t("Archivo · hoja A", "Archive · sheet A"), docs: ["sheetA"], use: t(`${copies.A} copias, 1 por equipo para su especialista de archivo, en el lanzamiento`, `${copies.A} copies, 1 per team for its archive specialist, at the launch`) },
+        { id: "inspection", label: t("Inspección · hoja B", "Inspection · sheet B"), docs: ["sheetB"], use: t(`${copies.B} copias, 1 por equipo para su especialista de inspección, en el lanzamiento`, `${copies.B} copies, 1 per team for its inspection specialist, at the launch`) },
+        { id: "validation", label: t("Validación · hoja C", "Validation · sheet C"), docs: ["sheetC"], use: t(`${copies.C} copias, 1 por equipo para su especialista de validación, en el lanzamiento`, `${copies.C} copies, 1 per team for its validation specialist, at the launch`) },
         { id: "closing", label: t("Equipo · hoja D", "Team · sheet D"), docs: ["sheetD"], use: t(`${T.length} copias, 1 por equipo, en la clase de cierre`, `${T.length} copies, 1 per team, in the closing class`) },
-        { id: "check", label: t("Comprobación individual", "Individual check"), docs: ["check"], use: t(`${room.students} copias, 1 por estudiante, al final de la clase de cierre`, `${room.students} copies, 1 per student, at the end of the closing class`) },
+        { id: "check", label: t("Comprobación individual", "Individual check"), docs: ["check"], use: t(`${room.students} copias, 1 por estudiante, al final de la clase de cierre (o se proyecta)`, `${room.students} copies, 1 per student, at the end of the closing class (or project it)`) },
         { id: "teacher", label: t("Paquete docente", "Teacher packet"), docs: ["guide", "solution"], use: t("1, para ti", "1, for you") },
       ];
     },
@@ -574,21 +577,22 @@
     guide(X) {
       const { t, copies, T, room } = X;
       return {
-        before: [t("La hoja D se imprime a una cara: su página 2 son las tiras que se recortan.", "Sheet D is printed single-sided: its page 2 holds the strips that are cut out.")],
+        before: [t("La hoja D se imprime a una cara: su página 2 son las tiras que se recortan.", "Sheet D is printed single-sided: its page 2 holds the strips that are cut out."),
+          t("Las hojas A, B y C, una de cada por equipo, las trabaja a solas su especialista: no las cuelgues en el aula virtual. La comprobación individual puede proyectarse y responderse en una hoja en blanco.", "Sheets A, B and C, one of each per team, are worked on alone by their specialist: do not post them on the virtual classroom. The individual check can be projected and answered on a blank sheet.")],
         steps: t([
-          `Antes del lanzamiento: imprime las hojas A (${copies.A}), B (${copies.B}) y C (${copies.C}), las ${T.length} hojas D y las ${room.students} comprobaciones, y el paquete docente. Si quieres ganar tiempo en clase, recorta tú las tiras de la página 2 de cada hoja D y guárdalas con un clip.`,
-          "Lanzamiento: proyecta la presentación. En la diapositiva de los equipos, entrega a cada estudiante la hoja de su rol (A, B o C). Las hojas D no se reparten todavía.",
-          "En casa: cada especialista trabaja su hoja y el equipo se reúne para intercambiar los datos. No hay nada que repartir.",
-          "Clase de cierre: después de la puesta en común (unos diez minutos), entrega una hoja D a cada equipo, con tijeras si las tiras no están recortadas. Al final, recoge las hojas D con el dictamen y reparte la comprobación individual.",
+          `Antes del lanzamiento: imprime una hoja A, una B y una C por equipo (${T.length} de cada), las ${T.length} hojas D, las ${room.students} comprobaciones (o ninguna, si la vas a proyectar) y el paquete docente, más una copia de reserva de cada documento. Si quieres ganar tiempo en clase, recorta tú las tiras de la página 2 de cada hoja D y guárdalas con un clip.`,
+          "Lanzamiento: proyecta la presentación. En la diapositiva de los equipos, entrega a cada equipo una hoja A, una B y una C: cada especialista se queda la de su rol. Las hojas D no se reparten todavía.",
+          "En casa: cada especialista trabaja su hoja y el equipo se reúne, en persona o en línea, para intercambiar los datos. No hay nada que repartir.",
+          "Clase de cierre: después de la puesta en común (unos diez minutos), entrega una hoja D a cada equipo, con tijeras si las tiras no están recortadas. Al final, recoge las hojas D con el dictamen y reparte (o proyecta) la comprobación individual.",
           "La guía docente y la solución se quedan contigo.",
         ], [
-          `Before the launch: print sheets A (${copies.A}), B (${copies.B}) and C (${copies.C}), the ${T.length} sheets D and the ${room.students} individual checks, and the teacher packet. To save time in class, cut out the strips on page 2 of each sheet D yourself and keep them together with a clip.`,
-          "Launch: project the presentation. On the slide of the teams, give each student the sheet of their role (A, B or C). The sheets D are not handed out yet.",
-          "At home: each specialist works on their sheet and the team meets to exchange the data. There is nothing to hand out.",
-          "Closing class: after the pooling (about ten minutes), give each team a sheet D, with scissors if the strips have not been cut. At the end, collect the sheets D with the opinion and hand out the individual check.",
+          `Before the launch: print one sheet A, one B and one C per team (${T.length} of each), the ${T.length} sheets D, the ${room.students} individual checks (or none, if you will project it) and the teacher packet, plus one spare copy of each document. To save time in class, cut out the strips on page 2 of each sheet D yourself and keep them together with a clip.`,
+          "Launch: project the presentation. On the slide of the teams, give each team one sheet A, one B and one C: each specialist keeps the one for their role. The sheets D are not handed out yet.",
+          "At home: each specialist works on their sheet and the team meets, in person or online, to exchange the data. There is nothing to hand out.",
+          "Closing class: after the pooling (about ten minutes), give each team a sheet D, with scissors if the strips have not been cut. At the end, collect the sheets D with the opinion and hand out (or project) the individual check.",
           "The teacher guide and the solution stay with you.",
         ]),
-        material: [t(`Tijeras (una por equipo) si no recortas tú las tiras; ${T.length} clips o sobres pequeños para guardarlas.`, `Scissors (one per team) if you do not cut the strips yourself; ${T.length} paper clips or small envelopes to keep them in.`),
+        material: [t(`Tijeras (una por equipo) si no recortas tú las tiras; ${T.length} clips para guardarlas; no hacen falta sobres.`, `Scissors (one per team) if you do not cut the strips yourself; ${T.length} paper clips to keep them together; no envelopes are needed.`),
           t("Proyector para el lanzamiento y la clase de cierre. Una calculadora por equipo es útil en casa.", "A projector for the launch and the closing class. One calculator per team is useful at home.")],
       };
     },

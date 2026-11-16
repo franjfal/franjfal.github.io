@@ -29,7 +29,7 @@ The activity has two phases that are never mixed:
 
 The map carries a grid of columns, from west to east, and northings (the north coordinate), from south to north. The car's position at instant \(t\) is given by two numbers: its column \(e(t)\) (for *east*) and its northing \(n(t)\) (for *north*). Each valid photograph gives both at once: the time fixes \(t\) and the camera gives the column and the northing. On the map, the point \((e(t),n(t))\) traces the street the car follows; to study limits and continuity, each coordinate is looked at separately, against time. A parametric representation thus appears without being named: the column advances without jumps, at a different speed on each stretch, and all the phenomena of the case are in the northing.
 
-The activity follows the format of every Calculus Case: it is launched at the end of a class (15–20 minutes, with the projected presentation and the hand-out of the packets), the mechanical part is done at home and the next class is devoted to the coordination meeting, the model and each team's presentation.
+The activity follows the format of every Calculus Case: it is launched at the end of a class (15–20 minutes, with the projected presentation and the hand-out of one packet per team), the mechanical part is done by each team at home and the next class is devoted to the coordination meeting, the model and each team's presentation.
 
 $$
 e(t)=\begin{cases}
@@ -62,7 +62,7 @@ Choose the city, the date, the start time and the plate of the pursued vehicle. 
       <h2>Set up the case</h2>
       <section class="cc-step" data-cc-step-title="Your class">
         <h3>1. Your class</h3>
-        <p class="cc-step-help">How many students do you have? The website forms teams of four or five and gives them dossiers A, B and C in turn; with more than three teams they repeat, without telling anyone who shares a file. The printing guide will give the exact copies.</p>
+        <p class="cc-step-help">How many students do you have? The website forms teams of four or five and gives them dossiers A, B and C in turn; with more than three teams they repeat, without telling anyone who shares a file. Everything is printed one copy per team, held by a keeper; the printing guide will give the exact copies and the total number of pages.</p>
         <label>Number of students
           <input id="delta-students" type="number" min="9" max="60" step="1" value="24">
         </label>
@@ -129,7 +129,7 @@ Choose the city, the date, the start time and the plate of the pursued vehicle. 
 
   <section id="delta-documents" class="cc-panel cc-documents cc-hidden" aria-labelledby="delta-documents-title">
     <h2 id="delta-documents-title">Activity documents</h2>
-    <p class="cc-download-note">Start with the <strong>printing and distribution guide</strong>: it says what to print, how, how many copies and when each document is handed out. The teacher packet contains the team comparison and must not circulate. In each tab, the red row downloads a ZIP with all its content; the icons let you view or download each file.</p>
+    <p class="cc-download-note">Start with the <strong>printing and distribution guide</strong>: it says what to print, how, how many copies and when each document is handed out, and how many pages that adds up to. Printing is by team: one copy of each document per team (about five pages per student) and a single spare. The teacher packet contains the team comparison and must not circulate. In each tab, the red row downloads a ZIP with all its content; the icons let you view or download each file.</p>
     <div class="cc-tabs" role="tablist" aria-label="Document types">
       <button class="cc-tab-button" type="button" role="tab" aria-selected="true" aria-controls="delta-panel-bundles" data-cc-tab-target="delta-panel-bundles">Packets by role</button>
       <button class="cc-tab-button" type="button" role="tab" aria-selected="false" aria-controls="delta-panel-separate" data-cc-tab-target="delta-panel-separate">Separate documents</button>
@@ -164,4 +164,4 @@ The map is stylised: the column advances at a plausible rate, but the northing w
 <script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/limites-ciudad-delta/delta-city-core.js?v=20261014a"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/cc-wizard.js?v=20261016c"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/cc-projector.js?v=20261016c"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/limites-ciudad-delta/delta-city-generator.js?v=20261016d"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/limites-ciudad-delta/delta-city-generator.js?v=20261117"></script>

@@ -26,7 +26,7 @@ The twist of the case is that the supposed copy passes the tests and the origina
 
 The case follows the format of every Calculus Case:
 
-1. **Launch, at the end of a class (18 min).** Two entry questions and the projected presentation: the case, the Chief Inspector's request, the three roles and the class's teams. Each student receives the sheet of their role (A, B or C).
+1. **Launch, at the end of a class (18 min).** Two entry questions and the projected presentation: the case, the Chief Inspector's request, the three roles and the class's teams. Each team receives one sheet A, one B and one C, and each specialist keeps the one for their role.
 2. **At home (45–60 min per team).** Each specialist works on their sheet alone, and then the team meets, in person or online, and exchanges the data aloud: the polynomial $$P_3$$ and its outputs, the differences from the readings and a correction that fits them, the errors and the verdict of the tolerance.
 3. **Closing class (55 min).** Pooling; the **term strips** (sheet D, one per team), which turn each term into something laid on the table and added with its sign; a hearing in which each team says what it certifies, what it conjectures and what is missing; the formalization, the team's opinion and an individual check.
 
@@ -40,7 +40,7 @@ $$
 
 ## Materials generator
 
-The configurator guides you through four steps. The only essential setting is the number of students: from it, the website forms the teams of three specialists (with one or two of four if students are left over) and works out how many copies of each sheet to print. Everything else already has a recommended value, which is the book's.
+The configurator guides you through four steps. The only essential setting is the number of students: from it, the website forms the teams of three specialists (with one or two of four if students are left over) and works out how many copies of each sheet to print. Almost everything is printed once per team: one sheet for each role, which its specialist works on alone, and sheet D, which the team completes together; only the individual check goes one per student, and it can also be projected. Everything else already has a recommended value, which is the book's.
 
 <section class="cc-case vektor-case" data-case="vektor" data-lang="en" aria-label="Generator for the case The Vektor Calculator">
   <section class="cc-workspace">
@@ -48,7 +48,7 @@ The configurator guides you through four steps. The only essential setting is th
       <h2>Configure the case</h2>
       <section class="cc-step" data-cc-step-title="Your class">
         <h3>1. Your class</h3>
-        <p class="cc-step-help">How many students do you have? The website forms teams of three specialists: archive (A), inspection (B) and validation (C). If the number is not a multiple of three, one or two teams have four members, and in them two students share a role and a sheet (inspection first, then archive).</p>
+        <p class="cc-step-help">How many students do you have? The website forms teams of three specialists: archive (A), inspection (B) and validation (C). If the number is not a multiple of three, one or two teams have four members, and in them two students share a role and a sheet (inspection first, then archive). The copies do not depend on this: one sheet of each role per team.</p>
         <label>Number of students
           <input id="vektor-students" type="number" min="6" max="45" step="1" value="24">
         </label>
@@ -100,7 +100,7 @@ The configurator guides you through four steps. The only essential setting is th
 
   <section id="vektor-documents" class="cc-panel cc-documents cc-hidden" aria-labelledby="vektor-documents-title">
     <h2 id="vektor-documents-title">Activity documents</h2>
-    <p class="cc-download-note">Start with the <strong>printing and distribution guide</strong>: it says what to print, how, how many copies and when each document is handed out. The teacher packet contains the solution and must not circulate. In each tab, the red row downloads a ZIP with everything in it; the icons let you view or download each file.</p>
+    <p class="cc-download-note">Start with the <strong>printing and distribution guide</strong>: it says what to print, how, how many copies and when each document is handed out, and how many pages the students' material adds up to. Almost everything goes one copy per team. The teacher packet contains the solution and must not circulate. In each tab, the red row downloads a ZIP with everything in it; the icons let you view or download each file.</p>
     <div class="cc-tabs" role="tablist" aria-label="Document types">
       <button class="cc-tab-button" type="button" role="tab" aria-selected="true" aria-controls="vektor-panel-bundles" data-cc-tab-target="vektor-panel-bundles">Role packets</button>
       <button class="cc-tab-button" type="button" role="tab" aria-selected="false" aria-controls="vektor-panel-separate" data-cc-tab-target="vektor-panel-separate">Separate documents</button>
@@ -132,7 +132,7 @@ Since every derivative of $$e^x$$ equals 1 at zero, Argen's polynomial is $$P_3$
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/cc-projector.js?v=20261016a"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-fonts.js?v=20261016a"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-tex.js?v=20261017a"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-pdf.js?v=20261017a"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-pdf.js?v=20261117a"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-slides.js?v=20261016a"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-generator.js?v=20261017a"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/calculadora-vektor/vektor.js?v=20261016a"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-generator.js?v=20261117"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/calculadora-vektor/vektor.js?v=20261117"></script>

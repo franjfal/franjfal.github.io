@@ -24,9 +24,9 @@ The professor of the course is found dead in his classroom shortly after the end
 
 The case follows the format of every Calculus Case: it is launched at the end of a class, prepared in class and at home, and the trial is held in the next class.
 
-1. **Launch, at the end of a class (15–20 min).** You project the presentation: the story, the discovery, the question for the court, the roles and their assignment in your class. Each student receives the packet of their role; the three suspects, in a sealed envelope.
-2. **Preparation, in class and at home (30–45 min).** Each role prepares its contribution with its own documents only: the forensic doctor and the prosecution, the calculation of the time of death; the custodian, the records; each suspect, their account. Only the forensic doctor, the prosecution and the judge know the estimated time of death; the jury, the custodian and the suspects discover it at the trial.
-3. **The trial, in the next class (60 min).** With no pooling beforehand: opening, the forensic report with a pause in which the whole court checks the calculation, the custodian's and the suspects' testimony, the closing statement, the jury's written verdict and the close.
+1. **Launch, at the end of a class (15–20 min).** You project the presentation: the story, the discovery, the question for the court, the roles and their assignment in your class. The material is printed by group: one packet per role and court. The judge, the custodian and each suspect receive their own (the suspects, in a sealed envelope); the prosecution, the forensic doctors and the jury are teams and share one, kept by one of their members.
+2. **Preparation, in class and at home (30–45 min).** Each role prepares its contribution with its own documents only, and the teams prepare together: the forensic doctor and the prosecution, the calculation of the time of death; the custodian, the records; each suspect, their account. Only the forensic doctor, the prosecution and the judge know the estimated time of death; the jury, the custodian and the suspects discover it at the trial.
+3. **The trial, in the next class (60 min).** With no pooling beforehand: opening, the forensic report with a pause in which the whole court checks the calculation, the custodian's and the suspects' testimony, the closing statement, the jury's written verdict and the close, with an individual check that is projected and answered on a blank sheet.
 
 $$
 \frac{dT}{dt}=-k\,\bigl(T-T_a\bigr)\qquad\Longrightarrow\qquad T(t)=T_a+A\,e^{-kt}
@@ -38,7 +38,7 @@ $$
 
 ## Materials generator
 
-The configurator guides you in four steps. The only essential input is the number of students: from it, the website assigns the roles, decides whether more than one court is needed and works out exactly how many copies to print. Everything else already has a recommended value.
+The configurator guides you in four steps. The only essential input is the number of students: from it, the website assigns the roles, decides whether more than one court is needed and works out exactly how many copies to print: one per role and court, not one per student. Everything else already has a recommended value.
 
 <section class="cc-case trial-generator" data-lang="en" aria-label="The professor's trial generator">
   <section class="cc-workspace">
@@ -46,7 +46,7 @@ The configurator guides you in four steps. The only essential input is the numbe
       <h2>Set up the case</h2>
       <section class="cc-step" data-cc-step-title="Your class">
         <h3>1. Your class</h3>
-        <p class="cc-step-help">How many students do you have? Every student has a role: judge, prosecution, forensic doctor, custodian, one of the three suspects or a member of the jury. Up to 20 students there is a single trial; with more, the website forms several courts of 10 to 16 that try the same case at the same time.</p>
+        <p class="cc-step-help">How many students do you have? Every student has a role: judge, prosecution, forensic doctor, custodian, one of the three suspects or a member of the jury. Up to 20 students there is a single trial; with more, the website forms several courts of 10 to 16 that try the same case at the same time. One packet is printed per role and court: the teams (prosecution, forensic doctors, jury) share theirs.</p>
         <label>Number of students
           <input id="trial-students" name="students" type="number" min="9" max="72" step="1" value="24">
         </label>
@@ -138,7 +138,7 @@ The configurator guides you in four steps. The only essential input is the numbe
 
   <section id="downloads-panel" class="cc-panel cc-documents cc-hidden" aria-labelledby="downloads-title">
     <h2 id="downloads-title">Activity documents</h2>
-    <p class="cc-download-note">Start with the <strong>printing and distribution guide</strong>: it says what to print, how, how many copies and when each document is handed out. The packets tab has one PDF per role; the separate documents tab, each item on its own, beginning with the presentation (00). The teacher solution, the teacher packet and the complete PDF must not circulate. In each tab, the red row downloads a ZIP with all its contents; the icons let you view or download each file.</p>
+    <p class="cc-download-note">Start with the <strong>printing and distribution guide</strong>: it says what to print, how, how many copies and when each document is handed out. The packets tab has one PDF per role, printed once per role and court (teams share theirs); the separate documents tab, each item on its own, beginning with the presentation (00). The teacher solution, the teacher packet and the complete PDF must not circulate. In each tab, the red row downloads a ZIP with all its contents; the icons let you view or download each file.</p>
     <div class="cc-tabs" role="tablist" aria-label="Document types">
       <button id="tab-bundles" class="cc-tab-button" type="button" role="tab" aria-selected="true" aria-controls="panel-bundles" data-cc-tab-target="panel-bundles">Role packets</button>
       <button id="tab-separate" class="cc-tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-separate" data-cc-tab-target="panel-separate">Separate documents</button>
@@ -168,4 +168,4 @@ The estimate rests on assumptions worth saying aloud: the room temperature was c
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/cc-wizard.js?v=20261016c"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/cc-projector.js?v=20261016b"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/analisis/modelacion/ode/juicio-profesor-falco/murder-generator.js?v=20261017a"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/analisis/modelacion/ode/juicio-profesor-falco/murder-generator.js?v=20261117"></script>

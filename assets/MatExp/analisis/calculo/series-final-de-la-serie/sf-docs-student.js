@@ -70,6 +70,7 @@
     }
     w.meta([
       [t("Grupo", "Group"), group ? t(`${gi + 1} · ${group.size} estudiantes`, `${gi + 1} · ${group.size} students`) : "—"],
+      [t("Custodio del dosier", "Dossier keeper"), ""],
       [t("Episodio", "Episode"), `${k} · ${X.L(ep.title)}`], [t("Matemáticas", "Mathematics"), X.L(ep.topic)],
       [t("Guion", "Written by"), D.writers.map((id) => nameOf(X, id)).join(", ")], [t("Ejercicios", "Exercises"), X.L(SF.levels[X.cfg.level])],
     ], { width: w.W() - sw - 6 });
@@ -80,10 +81,12 @@
       "**El hallazgo** de vuestra prueba forense, en una frase y con su cálculo.",
       "**Los valores de vuestro plano** del tráiler, comprobados con sus reglas: los introduciréis en la sala de montaje.",
       "**Dos preguntas** para los sospechosos.",
+      "**Este dosier**, completado por el grupo: lo trae su custodio.",
     ], [
       "**The finding** of your forensic exhibit, in one sentence and with its calculation.",
       "**The values of your shot** of the trailer, checked against its rules: you will enter them in the editing room.",
       "**Two questions** for the suspects.",
+      "**This dossier**, completed by the group: its keeper brings it.",
     ]), true);
     DOCS.caseSheet(w, X);
     // shooting script and effects bible

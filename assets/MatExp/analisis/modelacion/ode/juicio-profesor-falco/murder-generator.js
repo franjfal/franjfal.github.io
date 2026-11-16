@@ -472,35 +472,49 @@
   /**
    * The packets of the "role packets" tab: who receives each one (role, used by the printing
    * guide to say who receives each document), the classroom role it belongs to (key) and the
-   * documents it gathers, in order.
+   * documents it gathers, in order. The material is printed by group (ESTANDAR_WEB_ACTIVIDADES.md,
+   * 5.1): one packet per role and court. A role that one student plays alone (judge, custodian,
+   * each suspect) gets that student's packet; a role shared by several students of the same court
+   * (prosecution, forensic doctors, jury) is a team, which shares one packet.
    */
   function bundleDefinitions(data) {
     const [s1, s2, s3] = data.suspects;
     const room = data.classroom;
     const c = room.courts.length;
     const copies = (key, privately) => {
-      const n = room.totals[key];
-      const base = c > 1
-        ? text(`${n} (${perCourt(room, key)} por tribunal)`, `${n} (${perCourt(room, key)} per court)`)
-        : text(`${n} (1 por estudiante)`, `${n} (1 per student)`);
+      const per = perCourt(room, key);
+      const team = per !== "1";
+      let base;
+      if (team) {
+        base = c > 1
+          ? text(`${c} (1 por equipo; un equipo de ${per} por tribunal)`, `${c} (1 per team; one team of ${per} per court)`)
+          : text(`1 (para el equipo de ${per})`, `1 (for the team of ${per})`);
+      } else {
+        base = c > 1 ? text(`${c} (1 por tribunal)`, `${c} (1 per court)`) : "1";
+      }
       return privately ? text(`${base}, en sobre cerrado`, `${base}, in a sealed envelope`) : base;
     };
-    const def = (id, es, en, label, role, key, ids, privately) => ({
-      id, fileName: text(es, en), label, role, key, count: room.totals[key], use: copies(key, privately), ids
-    });
+    const def = (id, es, en, label, role, key, ids, privately, who) => {
+      const team = perCourt(room, key) !== "1";
+      // what the footer of every page of the packet says after "Para:" (ESTANDAR, 5.1)
+      const unit = privately ? text("sobre cerrado", "sealed envelope") : team ? text("1 por equipo", "1 per team") : text("1 por tribunal", "1 per court");
+      const name = typeof who === "function" ? who(team) : who;
+      return { id, fileName: text(es, en), label, role, key, count: c, team, use: copies(key, privately), ids, to: `${name} · ${unit}` };
+    };
     return [
       def("bundle_judge", "ROL_Juez_paquete_completo.pdf", "ROLE_Judge_complete_packet.pdf", text("El juez", "The judge"), text("juez", "judge"), "judge",
-        ["context", "trialGuide", "visualDossier", "evidenceBoard", "forensicReport", "forensicMath", "judge"]),
+        ["context", "trialGuide", "visualDossier", "evidenceBoard", "forensicReport", "forensicMath", "judge"], false, text("Juez", "Judge")),
       def("bundle_prosecution", "ROL_Fiscalia_paquete_completo.pdf", "ROLE_Prosecution_complete_packet.pdf", text("La Fiscalía", "The prosecution"), text("Fiscalía", "prosecution"), "prosecution",
-        ["context", "trialGuide", "visualDossier", "evidenceBoard", "forensicReport", "forensicMath", "prosecution"]),
+        ["context", "trialGuide", "visualDossier", "evidenceBoard", "forensicReport", "forensicMath", "prosecution"], false, text("Fiscalía", "Prosecution")),
       def("bundle_forensic", "ROL_Medico_forense_paquete_completo.pdf", "ROLE_Forensic_doctor_complete_packet.pdf", text("El médico forense", "The forensic doctor"), text("médico forense", "forensic doctor"), "forensic",
-        ["context", "trialGuide", "visualDossier", "forensicRole", "forensicReport", "forensicMath"]),
+        ["context", "trialGuide", "visualDossier", "forensicRole", "forensicReport", "forensicMath"], false,
+        (team) => (team ? text("Médicos forenses", "Forensic doctors") : text("Médico forense", "Forensic doctor"))),
       def("bundle_janitor", "ROL_Conserje_paquete_completo.pdf", "ROLE_Custodian_complete_packet.pdf", text("La conserje", "The building custodian"), text("conserje", "custodian"), "janitor",
-        ["context", "trialGuide", "visualDossier", "janitor"]),
+        ["context", "trialGuide", "visualDossier", "janitor"], false, text("Conserje", "Custodian")),
       def("bundle_jury", "ROL_Jurado_popular_paquete_completo.pdf", "ROLE_Jury_complete_packet.pdf", text("El jurado popular", "The jury"), text("jurado", "jury"), "jury",
-        ["context", "jury"]),
+        ["context", "jury"], false, text("Jurado popular", "Jury")),
       ...[s1, s2, s3].map((s, k) => def(`bundle_suspect${k + 1}`, `ROL_${s.fileStem}_paquete_completo.pdf`, `ROLE_${s.fileStem}_complete_packet.pdf`,
-        s.withArticleCap, s.label, `suspect${k + 1}`, ["context", `suspect${k + 1}`], true))
+        s.withArticleCap, s.label, `suspect${k + 1}`, ["context", `suspect${k + 1}`], true, s.label))
     ];
   }
 
@@ -520,15 +534,13 @@
    */
   function printSpecs(data, defs) {
     const room = data.classroom;
+    const c = room.courts.length;
+    // one copy per packet that contains the document, and one packet per role and court
     const copiesOf = (id) => defs.filter((def) => def.ids.includes(id)).reduce((sum, def) => sum + def.count, 0);
     // the number of copies; who receives them is in the next column of the guide
     const label = (id) => {
       const n = copiesOf(id);
-      const holders = defs.filter((def) => def.ids.includes(id));
-      if (holders.length === 1 && /^suspect/.test(holders[0].key)) {
-        return room.courts.length > 1 ? text(`${n} (1 por tribunal)`, `${n} (1 per court)`) : "1";
-      }
-      return String(n);
+      return c > 1 ? text(`${n} (${n / c} por tribunal)`, `${n} (${n / c} per court)`) : String(n);
     };
     const launch = text("Lanzamiento", "Launch");
     const privately = text("Lanzamiento, en sobre cerrado", "Launch, in a sealed envelope");
@@ -567,11 +579,12 @@
   function buildAllFiles(data, images) {
     const format = data.pageFormat;
     const specs = buildDocumentSpecs(data);
+    const defs = bundleDefinitions(data);
+    specs.forEach((spec) => { spec.footer = documentFooter(spec, defs); });
     const files = specs.map((spec) => buildPdfFile(spec, images, format));
     const byId = Object.fromEntries(specs.map((spec) => [spec.id, spec]));
-    const defs = bundleDefinitions(data);
     const roleBundles = defs.map((def) => {
-      const spec = makeBundleSpec(def.id, def.fileName, def.label, def.label, def.ids.map((id) => byId[id]));
+      const spec = makeBundleSpec(def.id, def.fileName, def.label, def.label, def.ids.map((id) => byId[id]), def.to);
       return buildPdfFile(spec, images, format);
     });
     const pages = Object.fromEntries([...files, ...roleBundles].map((file) => [file.id, file.pages]));
@@ -581,6 +594,7 @@
     let guideSpec, guideFile, teacherFile;
     for (let pass = 0; pass < 4; pass += 1) {
       guideSpec = printGuideDoc(data, specs, defs, teacherDef, pages);
+      guideSpec.footer = documentFooter(guideSpec, defs);
       guideFile = buildPdfFile(guideSpec, images, format);
       teacherFile = buildPdfFile(makeBundleSpec(teacherDef.id, teacherDef.fileName, teacherDef.label, teacherDef.label, [guideSpec, ...specs]), images, format);
       if (guideFile.pages === pages.printGuide && teacherFile.pages === pages[teacherDef.id]) break;
@@ -589,6 +603,28 @@
     }
     const completeFile = buildPdfFile(buildCompleteSpec([guideSpec, ...specs]), images, format);
     return { individualFiles: [guideFile, ...files], bundleFiles: [...roleBundles, teacherFile], completeFile, guideFile };
+  }
+
+  /**
+   * The footer of a document's pages (ESTANDAR_WEB_ACTIVIDADES.md, 5.1): its number and title,
+   * and who receives it. A document of one packet carries that packet's recipient; the story,
+   * which every packet contains, and the documents of several packets say so. In a role packet
+   * every page carries the packet's recipient instead (makeBundleSpec); in the teacher packet
+   * and the complete PDF, each document keeps its own.
+   */
+  function documentFooter(spec, defs) {
+    const number = docNumber(spec);
+    const label = `${number ? `${number} ` : ""}${spec.title}`;
+    if (spec.teacher) return { label, to: text("Solo profesorado · no se reparte", "Teacher only · not handed out"), teacher: true };
+    const holders = defs.filter((def) => def.ids.includes(spec.id));
+    let to = "";
+    if (holders.length === 1) to = holders[0].to;
+    else if (holders.length === defs.length) to = text("Todos los papeles · dentro de cada paquete", "Every role · inside each packet");
+    else if (holders.length) {
+      const roles = joinList(holders.map((def) => def.role));
+      to = `${roles.charAt(0).toUpperCase()}${roles.slice(1)} · ${text("en su paquete", "in their packets")}`;
+    }
+    return { label, to, teacher: false };
   }
 
   function buildCompleteSpec(individualSpecs) {
@@ -645,9 +681,12 @@
       const how = pr.how || cap(`${sides(spec.id)}; ${pr.ink}`);
       return [`${docNumber(spec)} ${spec.title}`, String(pages[spec.id] || ""), whoReceives(spec), pr.copies, how, pr.when];
     });
-    // pages printed in all (documents for the students and the teacher's own copy of the solution)
-    const printed = specs.reduce((sum, spec) => sum + (specsPrint[spec.id].count || 0) * (pages[spec.id] || 0), 0);
-    const sheets = specs.reduce((sum, spec) => sum + (specsPrint[spec.id].count || 0) * Math.ceil((pages[spec.id] || 0) / 2), 0);
+    // pages printed for the students (the presentation is projected; the solution is the teacher's)
+    const forStudents = specs.filter((spec) => !spec.teacher && !spec.slides);
+    const printed = forStudents.reduce((sum, spec) => sum + (specsPrint[spec.id].count || 0) * (pages[spec.id] || 0), 0);
+    const sheets = forStudents.reduce((sum, spec) => sum + (specsPrint[spec.id].count || 0) * Math.ceil((pages[spec.id] || 0) / 2), 0);
+    const perStudent = (printed / Math.max(1, room.students)).toFixed(1);
+    const teams = joinList(defs.filter((def) => def.team).map((def) => def.role));
     const contents = (ids) => ids.map((id) => (id === "printGuide" ? text("esta guía", "this guide") : docNumber(byId[id]))).join(", ");
     const bundleRows = [
       ...defs.map((def) => [def.label, contents(def.ids), String(pages[def.id] || ""), def.use]),
@@ -683,23 +722,23 @@
           "Escala: 100 % («tamaño real»). Ningún documento tiene medidas que deban conservarse, así que «ajustar a la página» tampoco estropea nada.",
           "Caras: a doble cara por el borde largo los documentos y paquetes de más de una página; los de una sola página, por una cara.",
           `Color: recomendable en la historia del caso (fotografía), en el plano del aula (documentos ${docNumber(byId.visualDossier)} y ${docNumber(byId.janitor)}) y en la solución docente (la cronología usa colores). El resto se lee bien en blanco y negro.`,
-          "Grapa cada paquete por separado, o cada documento si imprimes por documentos (sección 2)."
+          "Grapa cada paquete por separado, o cada documento si imprimes por documentos (sección 3)."
         ], [
           "Print everything from the same generation: names, times and temperatures agree across all the documents and the solution. If you change the configuration, print everything again.",
           `Paper: ${paper}, every page portrait. The presentation (document ${docNumber(byId.presentation)}) is projected; without a projector, print it landscape.`,
           "Scale: 100% (\"actual size\"). No document has measurements that must be preserved, so \"fit to page\" does no harm either.",
           "Sides: double-sided along the long edge for documents and packets of more than one page; single-page documents on one side.",
           `Colour: advisable for the case story (photograph), the classroom plan (documents ${docNumber(byId.visualDossier)} and ${docNumber(byId.janitor)}) and the teacher solution (the timeline uses colours). The rest reads well in black and white.`,
-          "Staple each packet separately, or each document if you print by document (section 2)."
+          "Staple each packet separately, or each document if you print by document (section 3)."
         ])),
         block.heading(text("2. Los papeles de esta clase", "2. The roles in this class")),
         block.paragraph(text(
           several
-            ? `Con ${room.students} estudiantes se celebran ${c} juicios a la vez, uno por tribunal, con el mismo caso y los mismos documentos. Cada estudiante tiene un papel; las copias de las secciones 3 y 4 son exactas para este reparto.`
-            : `Con ${room.students} estudiantes se celebra un solo juicio. Cada estudiante tiene un papel; las copias de las secciones 3 y 4 son exactas para este reparto.`,
+            ? `Con ${room.students} estudiantes se celebran ${c} juicios a la vez, uno por tribunal, con el mismo caso y los mismos documentos. Cada estudiante tiene un papel. Se imprime por grupos: un paquete por papel y tribunal. Quien hace un papel a solas recibe su paquete; los papeles de varios estudiantes${teams ? ` (${teams})` : ""} forman un equipo que comparte un paquete. Las copias de las secciones 3 y 4 son exactas para este reparto.`
+            : `Con ${room.students} estudiantes se celebra un solo juicio. Cada estudiante tiene un papel. Se imprime por grupos: un paquete por papel. Quien hace un papel a solas recibe su paquete; los papeles de varios estudiantes${teams ? ` (${teams})` : ""} forman un equipo que comparte un paquete. Las copias de las secciones 3 y 4 son exactas para este reparto.`,
           several
-            ? `With ${room.students} students, ${c} trials run at the same time, one per court, with the same case and the same documents. Every student has a role; the copies in sections 3 and 4 are exact for this assignment.`
-            : `With ${room.students} students there is a single trial. Every student has a role; the copies in sections 3 and 4 are exact for this assignment.`
+            ? `With ${room.students} students, ${c} trials run at the same time, one per court, with the same case and the same documents. Every student has a role. The material is printed by group: one packet per role and court. A student who plays a role alone receives that packet; the roles of several students${teams ? ` (${teams})` : ""} form a team that shares one packet. The copies in sections 3 and 4 are exact for this assignment.`
+            : `With ${room.students} students there is a single trial. Every student has a role. The material is printed by group: one packet per role. A student who plays a role alone receives that packet; the roles of several students${teams ? ` (${teams})` : ""} form a team that shares one packet. The copies in sections 3 and 4 are exact for this assignment.`
         )),
         block.table(
           several ? [text("Papel", "Role"), text("Por tribunal", "Per court"), text("Total", "Total")] : [text("Papel", "Role"), text("Estudiantes", "Students")],
@@ -715,13 +754,13 @@
           { boldFirst: true, padY: 4.5 }
         ),
         block.note(text(
-          `Copias: una por estudiante de los papeles que reciben el documento, también en los equipos. Imprimiendo por documentos, son ${printed} páginas en total (${sheets} hojas a doble cara). Los papeles de los tres sospechosos se entregan por separado, en sobre cerrado: ninguno debe ver el de los otros.`,
-          `Copies: one per student in the roles that receive the document, team members included. Printing by document, that is ${printed} pages in all (${sheets} sheets double-sided). The three suspects' roles are handed out separately, in sealed envelopes: none should see the others'.`
+          `Copias: una por paquete que contiene el documento, es decir, una por papel${several ? " y tribunal" : ""}; los equipos comparten la suya. En total, sin la presentación ni la solución docente: ${printed} páginas, unas ${sheets} hojas a doble cara (${perStudent.replace(".", ",")} páginas por estudiante), más una copia de reserva de cada paquete. Los papeles de los tres sospechosos se entregan por separado, en sobre cerrado: ninguno debe ver el de los otros.`,
+          `Copies: one per packet that contains the document, that is, one per role${several ? " and court" : ""}; teams share theirs. In total, without the presentation or the teacher solution: ${printed} pages, about ${sheets} double-sided sheets (${perStudent} pages per student), plus one spare copy of each packet. The three suspects' roles are handed out separately, in sealed envelopes: none should see the others'.`
         )),
         block.heading(text("4. Los paquetes de la web", "4. The packets on the website")),
         block.paragraph(text(
-          "La pestaña «Paquetes por rol» reúne los documentos de cada papel en un solo PDF, ya ordenados. Imprimir por paquetes da el mismo material que imprimir los documentos uno a uno.",
-          "The \"Role packets\" tab gathers each role's documents into one PDF, already in order. Printing by packet gives the same material as printing the documents one by one."
+          `La pestaña «Paquetes por rol» reúne los documentos de cada papel en un solo PDF, ya ordenados. Se imprime uno por papel${several ? " y tribunal" : ""}: uno para cada papel individual y uno por equipo. Imprimir por paquetes da el mismo material que imprimir los documentos uno a uno.`,
+          `The "Role packets" tab gathers each role's documents into one PDF, already in order. Print one per role${several ? " and court" : ""}: one for each individual role and one per team. Printing by packet gives the same material as printing the documents one by one.`
         )),
         block.table(
           [text("Paquete", "Packet"), text("Contiene", "Contains"), text("Págs.", "Pages"), text("Copias", "Copies")],
@@ -731,13 +770,13 @@
         ),
         block.heading(text("5. Reparto paso a paso", "5. Hand-outs step by step")),
         block.bullets(text([
-          `Antes del lanzamiento. Imprime las copias de la sección 3, o los paquetes de la sección 4, y el paquete docente para ti. Mete el paquete de cada sospechoso en un sobre cerrado con el nombre del papel por fuera. Decide quién hace cada papel${several ? " en cada tribunal" : ""}: la tabla de la sección 2 da cuántos estudiantes lleva cada uno.`,
-          `Lanzamiento, al final de una clase (15–20 min). Proyecta la presentación (documento ${docNumber(byId.presentation)}): la historia, el hallazgo, la pregunta para el tribunal, los papeles y su reparto. Nombra los papeles${several ? " y los tribunales" : ""} y entrega a cada estudiante el paquete del suyo; los sospechosos reciben su sobre sin que nadie vea lo que contiene. Termina con las normas del juicio.`,
-          "Preparación, en clase si queda tiempo y en casa (30–45 min). Cada papel prepara su intervención solo con su paquete: el médico forense y la Fiscalía, el cálculo de la hora de la muerte; la conserje, sus registros y el plano; cada sospechoso, su versión; el juez, el orden de la sesión y el informe forense; el jurado, la historia y sus instrucciones. La hora estimada de la muerte solo la conocen el médico forense, la Fiscalía y el juez: el resto la descubre en el juicio. No hay puesta en común antes del juicio."
+          `Antes del lanzamiento. Imprime las copias de la sección 3, o un paquete por papel${several ? " y tribunal" : ""} de la sección 4, una copia de reserva de cada paquete y el paquete docente para ti. Mete el paquete de cada sospechoso en un sobre cerrado con el nombre del papel por fuera; el resto no necesita sobre. Decide quién hace cada papel${several ? " en cada tribunal" : ""}: la tabla de la sección 2 da cuántos estudiantes lleva cada uno.`,
+          `Lanzamiento, al final de una clase (15–20 min). Proyecta la presentación (documento ${docNumber(byId.presentation)}): la historia, el hallazgo, la pregunta para el tribunal, los papeles y su reparto. Nombra los papeles${several ? " y los tribunales" : ""} y entrega los paquetes: al juez y a la conserje, el suyo; a cada equipo (Fiscalía, médicos forenses, jurado), uno para todo el equipo, que nombra a un custodio que se lo lleva a casa y lo trae al juicio; los sospechosos reciben su sobre sin que nadie vea lo que contiene. Termina con las normas del juicio.`,
+          `Preparación, en clase si queda tiempo y en casa (30–45 min). Cada papel prepara su intervención solo con su paquete, y los equipos la preparan juntos, en persona o a distancia: el médico forense y la Fiscalía, el cálculo de la hora de la muerte; la conserje, sus registros y el plano; cada sospechoso, su versión; el juez, el orden de la sesión y el informe forense; el jurado, la historia y sus instrucciones. Para que todos puedan consultarla en casa, puedes colgar en el aula virtual la historia del caso (documento ${docNumber(byId.context)}), que reciben todos los papeles; el resto de un paquete no se cuelga, pero el equipo puede fotografiar sus páginas. La hora estimada de la muerte solo la conocen el médico forense, la Fiscalía y el juez: el resto la descubre en el juicio. No hay puesta en común entre papeles antes del juicio.`
         ], [
-          `Before the launch. Print the copies in section 3, or the packets in section 4, and the teacher packet for you. Put each suspect's packet in a sealed envelope with the role's name outside. Decide who plays each role${several ? " in each court" : ""}: the table in section 2 gives how many students each one takes.`,
-          `Launch, at the end of a class (15–20 min). Project the presentation (document ${docNumber(byId.presentation)}): the story, the discovery, the question for the court, the roles and their assignment. Name the roles${several ? " and the courts" : ""} and give each student the packet of their own; the suspects receive their envelope without anyone seeing what it contains. Finish with the rules of the trial.`,
-          "Preparation, in class if there is time and at home (30–45 min). Each role prepares its contribution with its own packet only: the forensic doctor and the prosecution, the calculation of the time of death; the custodian, the records and the plan; each suspect, their account; the judge, the order of the session and the forensic report; the jury, the story and its instructions. Only the forensic doctor, the prosecution and the judge know the estimated time of death: everyone else discovers it at the trial. There is no pooling before the trial."
+          `Before the launch. Print the copies in section 3, or one packet per role${several ? " and court" : ""} from section 4, one spare copy of each packet and the teacher packet for you. Put each suspect's packet in a sealed envelope with the role's name outside; the rest need no envelope. Decide who plays each role${several ? " in each court" : ""}: the table in section 2 gives how many students each one takes.`,
+          `Launch, at the end of a class (15–20 min). Project the presentation (document ${docNumber(byId.presentation)}): the story, the discovery, the question for the court, the roles and their assignment. Name the roles${several ? " and the courts" : ""} and hand out the packets: the judge and the custodian get their own; each team (prosecution, forensic doctors, jury) gets one for the whole team and names a keeper who takes it home and brings it to the trial; the suspects receive their envelope without anyone seeing what it contains. Finish with the rules of the trial.`,
+          `Preparation, in class if there is time and at home (30–45 min). Each role prepares its contribution with its own packet only, and the teams prepare together, in person or remotely: the forensic doctor and the prosecution, the calculation of the time of death; the custodian, the records and the plan; each suspect, their account; the judge, the order of the session and the forensic report; the jury, the story and its instructions. So that everyone can read it at home, you can post the case story (document ${docNumber(byId.context)}), which every role receives, on the course page; the rest of a packet is not posted, but a team can photograph its pages. Only the forensic doctor, the prosecution and the judge know the estimated time of death: everyone else discovers it at the trial. There is no pooling between roles before the trial.`
         ])),
         block.paragraph(text(
           `El juicio, en la clase siguiente (60 min), sigue este orden.${several ? " Los tribunales se celebran a la vez y tú marcas la pausa forense en todos." : ""}`,
@@ -745,24 +784,28 @@
         )),
         block.table([text("Minutos", "Minutes"), text("Qué ocurre", "What happens")], trialPlan(), [14, 86], { boldFirst: true, padY: 4, split: true }),
         block.bullets(text([
+          "Cierre. La comprobación individual no se imprime: proyéctala o díctala, y cada estudiante la responde en una hoja en blanco o en su libreta.",
           `Siempre. La solución docente (documento ${solutionDoc}), el paquete docente y el PDF completo no salen de tus manos: contienen los hechos privados de la persona culpable.`
         ], [
+          "Closing. The individual check is not printed: project it or read it out, and each student answers it on a blank sheet or in their notebook.",
           `Always. The teacher solution (document ${solutionDoc}), the teacher packet and the complete PDF stay with you: they contain the guilty suspect's private facts.`
         ])),
         block.heading(text("6. Material adicional", "6. Additional material")),
         block.bullets(text([
           `Un proyector para la presentación del lanzamiento; sin proyector, una copia impresa por tribunal.`,
           `${3 * c} sobres, uno por sospechoso${several ? " y tribunal" : ""}.`,
+          "Una copia de reserva de cada paquete (no una por tribunal), por si falta alguien el día del juicio.",
           `Una pizarra o un papel grande${several ? " por tribunal" : ""} para la cronología común: cada dato queda en blanco hasta que se presenta en la sala.`,
           "Calculadoras para la pausa forense.",
-          "Papel para las notas y el veredicto escrito del jurado.",
+          "Papel para las notas, el veredicto escrito del jurado y la comprobación individual.",
           "Grapadora."
         ], [
           "A projector for the launch presentation; without one, a printed copy per court.",
           `${3 * c} envelopes, one per suspect${several ? " and court" : ""}.`,
+          "One spare copy of each packet (not one per court), in case someone is missing on the day of the trial.",
           `A board or a large sheet of paper${several ? " per court" : ""} for the common timeline: each fact stays blank until it has been presented in court.`,
           "Calculators for the forensic pause.",
-          "Paper for the jury's notes and written verdict.",
+          "Paper for notes, the jury's written verdict and the individual check.",
           "Stapler."
         ]))
       ],
@@ -869,7 +912,7 @@
       {
         kicker,
         title: text("Hasta el juicio", "Until the trial"),
-        text: [text("Cada papel prepara su intervención, en clase y en casa, solo con la información de sus documentos.", "Each role prepares its contribution, in class and at home, using only the information in its own documents.")],
+        text: [text("Cada papel prepara su intervención, en clase y en casa, solo con la información de su paquete. Los equipos comparten un paquete y preparan juntos; quien lo custodia lo trae al juicio.", "Each role prepares its contribution, in class and at home, using only the information in its own packet. Teams share one packet and prepare together; whoever keeps it brings it to the trial.")],
         bullets: [
           text("El médico forense y la Fiscalía: el cálculo de la hora de la muerte, que el resto del tribunal conocerá en el juicio.", "The forensic doctor and the prosecution: the calculation of the time of death, which the rest of the court will hear at the trial."),
           text("La conserje: sus registros, el aula y el plano.", "The custodian: the records, the classroom and the plan."),
@@ -1892,7 +1935,7 @@
     return { id, fileName, downloadLabel: title, title, subtitle, blocks, teacher: Boolean(options.teacher) };
   }
 
-  function makeBundleSpec(id, fileName, downloadLabel, title, docs) {
+  function makeBundleSpec(id, fileName, downloadLabel, title, docs, to) {
     const blocks = [];
     docs.forEach((docSpec, index) => {
       if (index > 0) {
@@ -1903,7 +1946,11 @@
         blocks.push({ type: "slides", slides: docSpec.slides });
         return;
       }
-      blocks.push(Object.assign(block.chapter(docSpec.downloadLabel, docSpec.subtitle), { teacher: docSpec.teacher }));
+      const own = docSpec.footer || { label: docSpec.downloadLabel, to: "", teacher: docSpec.teacher };
+      blocks.push(Object.assign(block.chapter(docSpec.downloadLabel, docSpec.subtitle), {
+        teacher: docSpec.teacher,
+        footer: to ? { label: own.label, to, teacher: false } : own
+      }));
       blocks.push(...docSpec.blocks);
     });
 
@@ -2029,11 +2076,16 @@
     };
     spec.blocks.forEach((item, index) => {
       if (item.type === "pageBreak") close();
-      if (item.type === "chapter") chapters.push({ index, start: doc.getNumberOfPages() });
+      if (item.type === "chapter") chapters.push({ index, start: doc.getNumberOfPages(), footer: item.footer });
       renderBlock(doc, page, cursor, item, images, restOf(spec.blocks, index));
+      // the chapter box may have moved to a new page
+      if (item.type === "chapter") chapters[chapters.length - 1].start = doc.getNumberOfPages();
     });
     close();
-    addFooters(doc, page, spec.downloadLabel);
+    const parts = spec.chapters
+      ? chapters.map((c) => Object.assign({ start: c.start, pages: c.pages }, c.footer || { label: spec.downloadLabel }))
+      : [Object.assign({ start: 1, pages: doc.getNumberOfPages() }, spec.footer || { label: spec.downloadLabel })];
+    addFooters(doc, page, spec.downloadLabel, parts);
     doc.lastPageUse = use();
     doc.chapters = chapters;
     return doc;
@@ -3070,7 +3122,16 @@
     doc.setLineWidth(0.2);
   }
 
-  function addFooters(doc, page, label) {
+  /*
+   * Footers. The 16:9 slides keep their own line. A portrait page carries the footer of the
+   * Calculus Cases kit (cc-pdf.js, footer): a thin grey rule; on the left, the document's number
+   * and title and the series; on the right, "Para:" and who receives the page, in blue (in red
+   * for teacher material), and the page within its document. In a packet, every page carries the
+   * name, recipient and numbering of its own document. `parts`: [{start, pages, label, to, teacher}].
+   */
+  const FOOT = { rule: [155, 155, 155], muted: [112, 112, 112], blue: [32, 80, 110], stamp: [150, 40, 40] };
+
+  function addFooters(doc, page, label, parts = []) {
     const count = doc.getNumberOfPages();
     const slidePages = doc.slidePages || new Set();
     for (let current = 1; current <= count; current += 1) {
@@ -3078,17 +3139,41 @@
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8);
       doc.setTextColor(90, 101, 112);
-      const footer = text(
-        `Misterio de asesinato - ${label} - ${current}/${count}`,
-        `Murder mystery - ${label} - ${current}/${count}`
-      );
       if (slidePages.has(current)) {
+        const footer = text(
+          `Misterio de asesinato - ${label} - ${current}/${count}`,
+          `Murder mystery - ${label} - ${current}/${count}`
+        );
         doc.text(footer, SLIDE.margin, SLIDE.height - 16);
         doc.text(SOURCE_CREDIT, SLIDE.width - SLIDE.margin, SLIDE.height - 16, { align: "right" });
         continue;
       }
-      doc.text(footer, page.marginX, page.height - 30);
-      doc.text(SOURCE_CREDIT, page.width - page.marginX, page.height - 18, { align: "right" });
+      let part = { start: 1, pages: count, label };
+      parts.forEach((p) => { if (p.start <= current) part = p; });
+      const w = page.width, h = page.height, x0 = page.marginX, x1 = w - page.marginX, base = h - 20;
+      doc.setDrawColor(...FOOT.rule).setLineWidth(0.57).line(x0, h - 34, x1, h - 34);
+      // right: recipient and page within the document
+      const num = `${current - part.start + 1}/${part.pages || count}`;
+      doc.setFont("helvetica", "normal").setFontSize(8).setTextColor(...FOOT.muted).text(num, x1, base, { align: "right" });
+      let right = x1 - doc.getTextWidth(num) - 11;
+      const to = part.teacher ? (part.to || text("Solo profesorado · no se reparte", "Teacher only · not handed out")) : part.to;
+      if (to) {
+        const head = text("Para: ", "For: ");
+        doc.setFont("helvetica", "bold").setFontSize(8);
+        const tw = doc.getTextWidth(to);
+        doc.setTextColor(...(part.teacher ? FOOT.stamp : FOOT.blue)).text(to, right, base, { align: "right" });
+        doc.setFont("helvetica", "normal");
+        right -= tw;
+        doc.setTextColor(...FOOT.muted).text(head, right, base, { align: "right" });
+        right -= doc.getTextWidth(head) + 14;
+      }
+      // left: document and series, shortened if it would run into the recipient
+      doc.setFont("helvetica", "normal").setFontSize(8).setTextColor(...FOOT.muted);
+      const roomLeft = right - x0, short = `${part.label || ""} · Calculus Cases`;
+      const full = `${short} · ${text("Material educativo ficticio", "Fictional educational material")}`;
+      let left = doc.getTextWidth(full) <= roomLeft ? full : short;
+      while (left.length > 8 && doc.getTextWidth(left) > roomLeft) left = left.slice(0, -2).trimEnd() + "…";
+      doc.text(left, x0, base);
     }
   }
 
@@ -3509,6 +3594,7 @@
       : "";
     els.groups.innerHTML = `<p class="cc-help">${escapeHtml(text(`${classroom.students} estudiantes: ${courtsLabel(classroom)}.`, `${classroom.students} students: ${courtsLabel(classroom)}.`))}</p>`
       + `<table class="cc-groups"><thead>${head}</thead><tbody>${body}</tbody></table>${clamped}`
+      + `<p class="cc-help">${escapeHtml(text(`Se imprime por grupos: un paquete por papel${several ? " y tribunal" : ""}. Los papeles de varios estudiantes (Fiscalía, médicos forenses, jurado) forman un equipo que comparte un paquete.`, `Printed by group: one packet per role${several ? " and court" : ""}. The roles of several students (prosecution, forensic doctors, jury) form a team that shares one packet.`))}</p>`
       + `<p class="cc-help">${escapeHtml(text("El papel del sospechoso 1 es el más exigente: dáselo a alguien que disfrute con público.", "The role of suspect 1 is the most demanding: give it to someone who enjoys an audience."))}</p>`;
   }
 

@@ -325,7 +325,7 @@
   R.model = (w, X) => {
     const { t } = X;
     w.title(t("El modelo local", "The local model"), head(X, ""), null);
-    w.meta([[t("Para", "For"), t("Cada pareja del equipo, en la clase de cierre", "Each pair in the team, in the closing class")], [t("Equipo", "Team"), "_______________________________________________"]]);
+    w.meta([[t("Para", "For"), t("El equipo, en la clase de cierre: esta página, la pareja del lado izquierdo; la siguiente, la del derecho", "The team, in the closing class: this page, the left-side pair; the next one, the right-side pair")], [t("Equipo", "Team"), "_______________________________________________"]]);
     w.paragraph(t("El registro da cinco posiciones. Entre ellas, el movimiento hay que modelarlo. En el margen del expediente, el consultor dejó escrita una indicación:", "The record gives five positions. Between them, the motion has to be modeled. In the margin of the file, the consultant left a note:"), { gap: 1 });
     w.paragraph(t("*Una parábola a cada lado de la salida. No las obliguéis a coincidir.*", "*A parabola on each side of the exit. Do not force them to agree.*"), { color: PDF.CC.hand, size: 12 });
     recordTable(w, X, { tight: true });
@@ -334,15 +334,16 @@
       "**Your task.** One pair fits the left side and the other the right side. On each side, write $s(t)=at^2+bt+c$, use the three points on that side and compute the derivative at $t=0$. Then compare the two results."), "blue");
     const side = (title, pts, fill) => {
       w.heading(title, { keep: 60 });
-      w.sub(t(`Las tres ecuaciones (puntos ${pts})`, `The three equations (points ${pts})`), 24);
+      w.sub(t(`Las tres ecuaciones (${pts})`, `The three equations (${pts})`), 24);
       w.lines(fill ? Math.max(3, Math.floor((w.room() - 2 * 15 - 8) / 7.5)) : 4);
       w.answers(["$c=$", "$a=$", "$b=$"], { cols: 3, h: 12 });
       w.answers([t("El modelo: $s(t)=$", "The model: $s(t)=$"), "$s'(t)=$", "$s'(0)=$"], { cols: 3, h: 12 });
     };
-    side(t("Lado izquierdo: $-2\\le t\\le 0$", "Left side: $-2\\le t\\le 0$"), "$t=-2,-1,0$", true);
+    const right = [0, 1, 2].map((u) => `$s(${u})=${fix1(X.D.at(u))}$`).join(", ") + " m";
+    side(t("Lado izquierdo: $-2\\le t\\le 0$", "Left side: $-2\\le t\\le 0$"), t("puntos $t=-2,-1,0$", "points $t=-2,-1,0$"), true);
     w.page();
-    side(t("Lado derecho: $0\\le t\\le 2$", "Right side: $0\\le t\\le 2$"), "$t=0,1,2$", false);
-    w.heading(t("La comparación", "The comparison"), { keep: 50 });
+    side(t("Lado derecho: $0\\le t\\le 2$", "Right side: $0\\le t\\le 2$"), t(`puntos $t=0,1,2$: ${right}`, `points $t=0,1,2$: ${right}`), false);
+    w.heading(t("La comparación (las dos parejas juntas)", "The comparison (both pairs together)"), { keep: 50 });
     questions(w, [
       { q: t("¿Coinciden las dos derivadas en $t=0$? ¿Coinciden las dos parábolas?", "Do the two derivatives at $t=0$ agree? Do the two parabolas agree?"), weight: 1 },
       { q: t("La velocidad de salida en km/h, comparada con el límite.", "The exit speed in km/h, compared with the limit."), weight: 1 },
@@ -359,14 +360,11 @@
       { q: t(`La media medida en $[-1,1]$ es $${fmt(D.avg[4])}$ m/s y el modelo da $${D.v}$ m/s en la salida. Explica por qué las dos pueden ser respuestas defendibles a preguntas distintas.`,
         `The measured average on $[-1,1]$ is $${fmt(D.avg[4])}$ m/s and the model gives $${D.v}$ m/s at the exit. Explain why both can be defensible answers, to different questions.`), weight: 3 },
       { q: t("Completa la frase: «La derivada nos dice…, siempre que…».", "Complete the sentence: “The derivative tells us …, provided that …”."), weight: 2 },
-    ]);
-    w.page();
+    ], { reserve: 52 });
     w.heading(t("2. Para la próxima clase: del coche al agua", "2. For the next class: from cars to water"));
-    w.paragraph(t("Un depósito contiene $Q(t)=100+6t+t^2$ litros, con $t$ en minutos.", "A tank holds $Q(t)=100+6t+t^2$ liters, with $t$ in minutes."));
-    questions(w, [
-      { q: t("Calcula el caudal medio en $[0,2]$ y el caudal instantáneo en $t=1$, con sus unidades. ¿Qué significa cada uno?", "Compute the average inflow on $[0,2]$ and the instantaneous inflow at $t=1$, with units. What does each one mean?"), weight: 2 },
-      { q: t("Repite las dos preguntas con $Q(t)=100+t^3$. ¿Es una regla general que coincidan?", "Repeat both questions with $Q(t)=100+t^3$. Is it a general rule that they agree?"), weight: 2 },
-    ]);
+    w.paragraph(t("Un depósito contiene $Q(t)=100+6t+t^2$ litros, con $t$ en minutos. Responde en tu libreta o en una hoja aparte.", "A tank holds $Q(t)=100+6t+t^2$ liters, with $t$ in minutes. Answer in your notebook or on a separate sheet."));
+    w.paragraph(t("**a)** Calcula el caudal medio en $[0,2]$ y el caudal instantáneo en $t=1$, con sus unidades. ¿Qué significa cada uno?", "**a)** Compute the average inflow on $[0,2]$ and the instantaneous inflow at $t=1$, with units. What does each one mean?"));
+    w.paragraph(t("**b)** Repite las dos preguntas con $Q(t)=100+t^3$. ¿Es una regla general que coincidan?", "**b)** Repeat both questions with $Q(t)=100+t^3$. Is it a general rule that they agree?"));
   };
 
   // ------------------------------------------------------------------------------- teacher
@@ -386,13 +384,13 @@
     const { t } = X;
     return t([
       ["8", "**Puesta en común.** Cada equipo dice su primera estimación de la velocidad de salida y de qué intervalo sale. En la pizarra, intervalos y valores."],
-      ["20", "**El modelo.** Una ficha del modelo local por pareja: una pareja ajusta el lado izquierdo y la otra el derecho. Comparan $s'(0)$ y lo pasan a km/h."],
+      ["20", "**El modelo.** Una ficha del modelo local por equipo, con las dos páginas separadas: una pareja ajusta el lado izquierdo y la otra el derecho. Juntos comparan $s'(0)$ y lo pasan a km/h."],
       ["12", "**Informe y revisión.** Cada equipo completa la hoja D y la intercambia con otro, que señala un hecho medido, un supuesto del modelo y una inferencia que va más allá de los datos."],
       ["10", "**Cierre.** De las secantes a la tangente; la afirmación que queda; el inspector jefe archiva el caso."],
       ["5", "**Comprobación individual.**"],
     ], [
       ["8", "**Pooling.** Each team gives its first estimate of the exit speed and the interval it comes from. On the board, intervals and values."],
-      ["20", "**The model.** One local-model sheet per pair: one pair fits the left side and the other the right. They compare $s'(0)$ and convert it to km/h."],
+      ["20", "**The model.** One local-model sheet per team, its two pages split: one pair fits the left side and the other the right. Together they compare $s'(0)$ and convert it to km/h."],
       ["12", "**Report and review.** Each team completes Sheet D and exchanges it with another, which marks one measured fact, one modeling assumption and one inference that goes beyond the data."],
       ["10", "**Debrief.** From secants to the tangent; the statement to keep; the Chief Inspector files the case."],
       ["5", "**Individual check.**"],
@@ -599,20 +597,21 @@
     docs(X) {
       const { t, room } = X, g = room.groups.length, n = room.students;
       const BW = t("Doble cara; blanco y negro", "Double-sided; black and white");
+      const ONE = t("A una cara, sin grapar; B/N", "Single-sided, unstapled; B&W");
       const pr = (who, copies, how, when) => ({ who, copies, how, when });
       return [
-        { id: "a", n: "11", count: g, title: t("Hoja A · Registro del movimiento", "Sheet A · Motion record"), render: R.sheetA,
+        { id: "a", n: "11", to: t("Rol A (movimiento) · 1 por equipo", "Role A (motion) · 1 per team"), count: g, title: t("Hoja A · Registro del movimiento", "Sheet A · Motion record"), render: R.sheetA,
           print: pr(t("Rol A (movimiento) de cada equipo", "Role A (motion) in each team"), t(`${g} (1 por equipo)`, `${g} (1 per team)`), BW, t("Lanzamiento", "Launch")) },
-        { id: "b", n: "12", count: g, title: t("Hoja B · Registro de la escena", "Sheet B · Scene record"), render: R.sheetB,
+        { id: "b", n: "12", to: t("Rol B (escena) · 1 por equipo", "Role B (scene) · 1 per team"), count: g, title: t("Hoja B · Registro de la escena", "Sheet B · Scene record"), render: R.sheetB,
           print: pr(t("Rol B (escena) de cada equipo", "Role B (scene) in each team"), t(`${g} (1 por equipo)`, `${g} (1 per team)`), BW, t("Lanzamiento", "Launch")) },
-        { id: "c", n: "13", count: g, title: t("Hoja C · Declaraciones recogidas", "Sheet C · Statements taken"), render: R.sheetC,
+        { id: "c", n: "13", to: t("Rol C (entrevistas) · 1 por equipo", "Role C (interviews) · 1 per team"), count: g, title: t("Hoja C · Declaraciones recogidas", "Sheet C · Statements taken"), render: R.sheetC,
           print: pr(t("Rol C (entrevistas) de cada equipo", "Role C (interviews) in each team"), t(`${g} (1 por equipo)`, `${g} (1 per team)`), BW, t("Lanzamiento", "Launch")) },
-        { id: "d", n: "14", count: g, title: t("Hoja D · Informe pericial", "Sheet D · Expert report"), render: R.sheetD,
+        { id: "d", n: "14", to: t("Rol D (coordinación) · 1 por equipo", "Role D (coordination) · 1 per team"), count: g, title: t("Hoja D · Informe pericial", "Sheet D · Expert report"), render: R.sheetD,
           print: pr(t("Rol D (coordinación); en equipos de tres, quien tiene la C", "Role D (coordination); in teams of three, whoever holds C"), t(`${g} (1 por equipo)`, `${g} (1 per team)`), BW, t("Lanzamiento; vuelve en la clase de cierre", "Launch; back in the closing class")) },
-        { id: "model", n: "21", count: 2 * g, title: t("El modelo local", "The local model"), render: R.model,
-          print: pr(t("Cada pareja de cada equipo", "Each pair in each team"), t(`${2 * g} (2 por equipo)`, `${2 * g} (2 per team)`), BW, t("Clase de cierre, después de la puesta en común", "Closing class, after the pooling")) },
-        { id: "check", n: "22", count: n, title: t("Comprobación individual", "Individual check"), render: R.check,
-          print: pr(t("Cada estudiante", "Every student"), t(`${n} (1 por estudiante)`, `${n} (1 per student)`), BW, t("Final de la clase de cierre; la parte 2, para la clase siguiente", "End of the closing class; part 2, for the next class")) },
+        { id: "model", n: "21", to: t("Cada equipo · 1 por equipo", "Each team · 1 per team"), count: g, title: t("El modelo local", "The local model"), render: R.model,
+          print: pr(t("Cada equipo; una página por pareja", "Each team; one page per pair"), t(`${g} (1 por equipo)`, `${g} (1 per team)`), ONE, t("Clase de cierre, después de la puesta en común", "Closing class, after the pooling")) },
+        { id: "check", n: "22", to: t("Cada estudiante · 1 por estudiante", "Each student · 1 per student"), count: n, title: t("Comprobación individual", "Individual check"), render: R.check,
+          print: pr(t("Cada estudiante (o se proyecta)", "Every student (or project it)"), t(`${n} (1 por estudiante)`, `${n} (1 per student)`), t("Blanco y negro", "Black and white"), t("Final de la clase de cierre; la parte 2, para la clase siguiente", "End of the closing class; part 2, for the next class")) },
         { id: "guide", n: "90", teacher: true, title: t("Guía docente", "Teacher guide"), render: R.guide, print: pr(t("Solo para ti", "For you only"), "1", BW, t("Antes del lanzamiento", "Before the launch")) },
         { id: "solution", n: "91", teacher: true, title: t("Solución", "Solution"), render: R.solution, print: pr(t("Solo para ti", "For you only"), "1", BW, t("Antes del lanzamiento; no circula", "Before the launch; it does not circulate")) },
       ];
@@ -620,13 +619,13 @@
     bundles(X) {
       const { t, room } = X, g = room.groups.length, n = room.students;
       return [
-        { id: "team", label: t("Juego de un equipo · hojas A–D", "One team's set · Sheets A–D"), docs: ["a", "b", "c", "d"], use: t(`${g} juegos, uno por equipo, en el lanzamiento; cada hoja, a su rol`, `${g} sets, one per team, at the launch; each sheet to its role`) },
+        { id: "team", label: t("Juego de un equipo · hojas A–D", "One team's set · Sheets A–D"), docs: ["a", "b", "c", "d"], use: t(`Equipo · 1 por equipo (${g}); cada hoja, a su rol`, `Team · 1 per team (${g}); each sheet to its role`) },
         { id: "role-a", label: t("Rol A · movimiento", "Role A · motion"), docs: ["a"], use: t(`${g} copias, una por equipo`, `${g} copies, one per team`) },
         { id: "role-b", label: t("Rol B · escena", "Role B · scene"), docs: ["b"], use: t(`${g} copias, una por equipo`, `${g} copies, one per team`) },
         { id: "role-c", label: t("Rol C · entrevistas", "Role C · interviews"), docs: ["c"], use: t(`${g} copias, una por equipo`, `${g} copies, one per team`) },
         { id: "role-d", label: t("Rol D · coordinación", "Role D · coordination"), docs: ["d"], use: t(`${g} copias, una por equipo`, `${g} copies, one per team`) },
-        { id: "close-team", label: t("Clase de cierre · el modelo local", "Closing class · the local model"), docs: ["model"], use: t(`${2 * g} copias, dos por equipo`, `${2 * g} copies, two per team`) },
-        { id: "close-student", label: t("Clase de cierre · comprobación individual", "Closing class · individual check"), docs: ["check"], use: t(`${n} copias, una por estudiante`, `${n} copies, one per student`) },
+        { id: "close-team", label: t("Clase de cierre · el modelo local (equipo)", "Closing class · the local model (team)"), docs: ["model"], use: t(`Equipo · 1 por equipo (${g}); una página por pareja`, `Team · 1 per team (${g}); one page per pair`) },
+        { id: "close-student", label: t("Clase de cierre · comprobación individual", "Closing class · individual check"), docs: ["check"], use: t(`${n} copias, una por estudiante (o proyectada)`, `${n} copies, one per student (or projected)`) },
         { id: "teacher", label: t("Paquete docente", "Teacher packet"), docs: ["guide", "solution"], use: t("1, para ti", "1, for you") },
       ];
     },
@@ -634,19 +633,21 @@
     guide(X) {
       const { t, room } = X, g = room.groups.length;
       return {
-        before: [t("Las hojas A–D de un mismo equipo son distintas entre sí, pero iguales de un equipo a otro: imprime un juego por equipo.", "Sheets A–D within a team differ from each other but are the same from one team to the next: print one set per team.")],
+        before: [
+          t("Las hojas A–D son de rol: cada integrante trabaja la suya a solas; imprime un juego por equipo. El modelo local (21), a una cara y sin grapar: cada página es de una pareja.", "Sheets A–D are role sheets: each member works on theirs alone; print one set per team. The local model (21), single-sided and unstapled: each page belongs to one pair."),
+        ],
         steps: t([
           `**Antes del lanzamiento.** Separa ${g} juegos de hojas A–D, uno por equipo.`,
-          `**Lanzamiento.** En la diapositiva de los equipos, entrega a cada equipo su juego: cada hoja, a su rol (A movimiento, B escena, C entrevistas, D coordinación).${room.three ? ` En ${room.three === 1 ? "el equipo de tres" : `los ${room.three} equipos de tres`}, quien tiene la C se queda también la D.` : ""}`,
-          `**Clase de cierre, tras la puesta en común.** El modelo local: dos por equipo (${2 * g}), uno por pareja.`,
-          "**Clase de cierre, al final.** La comprobación individual; la parte 2 puede ir a casa. Recoge las hojas D.",
+          `**Lanzamiento.** En la diapositiva de los equipos, entrega a cada equipo su juego: cada hoja, a su rol (A movimiento, B escena, C entrevistas, D coordinación), que se la lleva a casa y la trae a la clase de cierre.${room.three ? ` En ${room.three === 1 ? "el equipo de tres" : `los ${room.three} equipos de tres`}, quien tiene la C se queda también la D.` : ""}`,
+          `**Clase de cierre, tras la puesta en común.** El modelo local: uno por equipo (${g}); la primera página, a la pareja del lado izquierdo; la segunda, a la del derecho.`,
+          "**Clase de cierre, al final.** La comprobación individual (o proyectada); la parte 2 se responde en casa, en la libreta. Recoge las hojas D.",
         ], [
           `**Before the launch.** Set aside ${g} sets of Sheets A–D, one per team.`,
-          `**Launch.** At the teams slide, give each team its set: each sheet to its role (A motion, B scene, C interviews, D coordination).${room.three ? ` In ${room.three === 1 ? "the team of three" : `the ${room.three} teams of three`}, whoever holds C also keeps D.` : ""}`,
-          `**Closing class, after the pooling.** The local model: two per team (${2 * g}), one per pair.`,
-          "**Closing class, at the end.** The individual check; part 2 can go home. Collect the D sheets.",
+          `**Launch.** At the teams slide, give each team its set: each sheet to its role (A motion, B scene, C interviews, D coordination), who takes it home and brings it to the closing class.${room.three ? ` In ${room.three === 1 ? "the team of three" : `the ${room.three} teams of three`}, whoever holds C also keeps D.` : ""}`,
+          `**Closing class, after the pooling.** The local model: one per team (${g}); the first page to the left-side pair, the second to the right-side pair.`,
+          "**Closing class, at the end.** The individual check (or project it); part 2 is answered at home, in the notebook. Collect the D sheets.",
         ]),
-        material: t(["Calculadora (opcional).", "En la pizarra, una recta horizontal con la salida del túnel marcada como $s=0$."], ["A calculator (optional).", "On the board, a horizontal line with the tunnel exit marked as $s=0$."]),
+        material: t(["Una copia de reserva de cada documento; calculadora (opcional).", "En la pizarra, una recta horizontal con la salida del túnel marcada como $s=0$."], ["One spare copy of each document; a calculator (optional).", "On the board, a horizontal line with the tunnel exit marked as $s=0$."]),
       };
     },
     summary(X) {
@@ -658,7 +659,7 @@
         [t("Lanzamiento", "Launch"), "15–20 min"],
         [t("En casa", "At home"), t("45–60 min por equipo", "45–60 min per team")],
         [t("Clase de cierre", "Closing class"), "55 min"],
-        [t("Copias para el alumnado", "Student copies"), t(`${4 * room.groups.length} hojas A–D, ${2 * room.groups.length} modelos, ${room.students} comprobaciones`, `${4 * room.groups.length} sheets A–D, ${2 * room.groups.length} models, ${room.students} checks`)],
+        [t("Copias para el alumnado", "Student copies"), t(`${4 * room.groups.length} hojas A–D, ${room.groups.length} modelos, ${room.students} comprobaciones`, `${4 * room.groups.length} sheets A–D, ${room.groups.length} models, ${room.students} checks`)],
       ];
     },
     checks(X) {

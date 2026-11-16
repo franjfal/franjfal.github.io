@@ -29,7 +29,7 @@ La actividad tiene dos fases que no se mezclan:
 
 El plano lleva una cuadrícula de columnas, de oeste a este, y de cotas, de sur a norte. La posición del coche en el instante \(t\) se da con dos números: su columna \(e(t)\) (de *este*) y su cota \(n(t)\) (de *norte*). Cada fotografía válida da los dos a la vez: la hora fija \(t\) y la cámara, la columna y la cota. Sobre el plano, el punto \((e(t),n(t))\) dibuja la calle por la que pasa el coche; para estudiar límites y continuidad, cada coordenada se mira por separado, frente al tiempo. Así aparece sin nombrarla una representación paramétrica: la columna avanza sin saltos, a distinta velocidad en cada tramo, y todos los fenómenos del caso están en la cota.
 
-La actividad sigue el formato de todos los Calculus Cases: se lanza al final de una clase (15–20 minutos, con la presentación proyectada y el reparto de los paquetes), la parte mecánica se hace en casa y la clase siguiente se dedica a la reunión de coordinación, el modelo y la exposición de cada equipo.
+La actividad sigue el formato de todos los Calculus Cases: se lanza al final de una clase (15–20 minutos, con la presentación proyectada y el reparto de un paquete por equipo), la parte mecánica la hace cada equipo en casa y la clase siguiente se dedica a la reunión de coordinación, el modelo y la exposición de cada equipo.
 
 $$
 e(t)=\begin{cases}
@@ -62,7 +62,7 @@ Elige la ciudad, la fecha, la hora de inicio y la matrícula del vehículo perse
       <h2>Configura el caso</h2>
       <section class="cc-step" data-cc-step-title="Tu clase">
         <h3>1. Tu clase</h3>
-        <p class="cc-step-help">¿Cuántos estudiantes tienes? La web forma equipos de cuatro o cinco y les asigna los dossieres A, B y C por turno; con más de tres equipos se repiten, sin decir a nadie quién comparte expediente. La guía de impresión dará las copias exactas.</p>
+        <p class="cc-step-help">¿Cuántos estudiantes tienes? La web forma equipos de cuatro o cinco y les asigna los dossieres A, B y C por turno; con más de tres equipos se repiten, sin decir a nadie quién comparte expediente. Todo se imprime una copia por equipo, que guarda un custodio; la guía de impresión dará las copias exactas y el total de páginas.</p>
         <label>Número de estudiantes
           <input id="delta-students" type="number" min="9" max="60" step="1" value="24">
         </label>
@@ -129,7 +129,7 @@ Elige la ciudad, la fecha, la hora de inicio y la matrícula del vehículo perse
 
   <section id="delta-documents" class="cc-panel cc-documents cc-hidden" aria-labelledby="delta-documents-title">
     <h2 id="delta-documents-title">Documentos de la actividad</h2>
-    <p class="cc-download-note">Empieza por la <strong>guía de impresión y reparto</strong>: dice qué imprimir, cómo, cuántas copias y cuándo se entrega cada documento. El paquete docente contiene la comparación de equipos y no debe circular. En cada pestaña, la fila roja descarga un ZIP con todo su contenido; los iconos permiten ver o descargar cada archivo.</p>
+    <p class="cc-download-note">Empieza por la <strong>guía de impresión y reparto</strong>: dice qué imprimir, cómo, cuántas copias y cuándo se entrega cada documento, y cuántas páginas suma. Se imprime por equipos: una copia de cada documento por equipo (unas cinco páginas por estudiante) y una sola de reserva. El paquete docente contiene la comparación de equipos y no debe circular. En cada pestaña, la fila roja descarga un ZIP con todo su contenido; los iconos permiten ver o descargar cada archivo.</p>
     <div class="cc-tabs" role="tablist" aria-label="Tipos de documentos">
       <button class="cc-tab-button" type="button" role="tab" aria-selected="true" aria-controls="delta-panel-bundles" data-cc-tab-target="delta-panel-bundles">Paquetes por rol</button>
       <button class="cc-tab-button" type="button" role="tab" aria-selected="false" aria-controls="delta-panel-separate" data-cc-tab-target="delta-panel-separate">Documentos separados</button>
@@ -164,4 +164,4 @@ El plano está estilizado: la columna avanza a un ritmo verosímil, pero la cota
 <script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/limites-ciudad-delta/delta-city-core.js?v=20261014a"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/cc-wizard.js?v=20261016c"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/cc-projector.js?v=20261016c"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/limites-ciudad-delta/delta-city-generator.js?v=20261016d"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/limites-ciudad-delta/delta-city-generator.js?v=20261117"></script>

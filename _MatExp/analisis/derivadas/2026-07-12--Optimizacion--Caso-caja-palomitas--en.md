@@ -25,8 +25,8 @@ A cinema chain is promoting its new container with a bold statement: **“The gr
 
 The case follows the format of every Calculus Case, with one difference: the boxes are built in class, because it is cheap and it is the most enjoyable part.
 
-1. **Launch, at the end of a class (15–20 min).** You project the presentation: the advertisement, the complaint, the question and the three teams of your class. Each pair or group receives its packet, and each Association pair chooses its cut.
-2. **At home.** The consultancy models, differentiates and proves the maximum without knowing the patent (45–60 min); the Association works out the volume its cut predicts and the cinema prepares the construction (15–20 min).
+1. **Launch, at the end of a class (15–20 min).** You project the presentation: the advertisement, the complaint, the question and the three teams of your class. Each group receives a single packet, kept by one of its members, and each Association pair chooses its cut.
+2. **At home, in groups.** The consultancy models, differentiates and proves the maximum without knowing the patent (45–60 min); the Association works out the volume its cut predicts and the cinema prepares the construction (15–20 min).
 3. **Closing class (60 min).** The boxes are built and measured (phase 1, 25 min); the consultancy receives the complaint and the patent and, with the popcorn, the transfer test is run (phase 2, 15 min); the consultancy issues its opinion (12 min) and every student does an individual check (5 min).
 
 The box is made from a rectangular sheet with sides \(L\) and \(W\). A square with side \(x\) is removed from each corner—always the same size—and the four sides are folded up. The height is \(x\), while the base measures \((L-2x)\times(W-2x)\), so
@@ -37,7 +37,7 @@ $$
 
 ## Materials generator
 
-The configurator guides you in four steps. The only essential setting is the number of students: from it, the website forms the three teams and works out how many copies of each document to print and how many sheets and how much popcorn you need. Everything else already has a recommended value.
+The configurator guides you in four steps. The only essential setting is the number of students: from it, the website forms the three teams and works out how many copies of each document to print and how many sheets and how much popcorn you need. Printing goes by group: one packet per group, not per student; only the individual check goes one per student, and it can also be projected. Everything else already has a recommended value.
 
 <section class="cc-case popcorn-case" data-lang="en" aria-label="Popcorn box case generator">
   <section class="cc-workspace">
@@ -45,7 +45,7 @@ The configurator guides you in four steps. The only essential setting is the num
       <h2>Configure the case</h2>
       <section class="cc-step" data-cc-step-title="Your class">
         <h3>1. Your class</h3>
-        <p class="cc-step-help">How many students do you have? The Consumer Association is the largest team, between half and two thirds of the class, and works in pairs, each with its own cut. The cinema team and the police consultancy are two small teams; with five consultants or more, the consultancy splits into two groups that give separate opinions.</p>
+        <p class="cc-step-help">How many students do you have? The Consumer Association is the largest team, between half and two thirds of the class, and works in pairs, each with its own cut, gathered in groups of two pairs that share one dossier. The cinema team and the police consultancy are two small teams; with five consultants or more, the consultancy splits into two groups that give separate opinions.</p>
         <label>Number of students
           <input id="popcorn-students" type="number" min="9" max="40" step="1" value="24">
         </label>
@@ -90,7 +90,7 @@ The configurator guides you in four steps. The only essential setting is the num
       </section>
       <section class="cc-step" data-cc-step-title="Generate">
         <h3>4. Generate</h3>
-        <p class="cc-step-help">The website builds the documents for this class. Start with the printing and distribution guide: it says what to print, how many copies and when each item is handed out. The presentation is projected from here, at the launch and in the closing class.</p>
+        <p class="cc-step-help">The website builds the documents for this class. Start with the printing and distribution guide: it says what to print, how many copies (one per group) and when each item is handed out, and how many pages it all adds up to. The presentation is projected from here, at the launch and in the closing class.</p>
         <div class="cc-actions">
           <button id="popcorn-generate" type="submit">Generate documents</button>
           <button id="popcorn-project" class="cc-secondary" type="button">Project the presentation</button>
@@ -115,7 +115,7 @@ The configurator guides you in four steps. The only essential setting is the num
 
   <section id="popcorn-documents" class="cc-panel cc-documents cc-hidden" aria-labelledby="popcorn-documents-title">
     <h2 id="popcorn-documents-title">Activity documents</h2>
-    <p class="cc-download-note">Start with the <strong>printing and distribution guide</strong>: it says what to print, how, how many copies and when each document is handed out. The teacher packet contains the solution and must not circulate. In each tab, the red row downloads a ZIP with all its content; the icons let you view or download each file.</p>
+    <p class="cc-download-note">Start with the <strong>printing and distribution guide</strong>: it says what to print, how, how many copies and when each document is handed out. The teacher packet (the guide and the solution) must not circulate; everything else can be read on screen, in the complete case file. In each tab, the red row downloads a ZIP with all its content; the icons let you view or download each file.</p>
     <div class="cc-tabs" role="tablist" aria-label="Document types">
       <button class="cc-tab-button" type="button" role="tab" aria-selected="true" aria-controls="popcorn-panel-bundles" data-cc-tab-target="popcorn-panel-bundles">Role packets</button>
       <button class="cc-tab-button" type="button" role="tab" aria-selected="false" aria-controls="popcorn-panel-separate" data-cc-tab-target="popcorn-panel-separate">Separate documents</button>
@@ -162,6 +162,6 @@ The generator compares this critical point with the interval endpoints, where vo
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/cc-projector.js?v=20261016b"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-fonts.js?v=20261016a"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-tex.js?v=20261017a"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-pdf.js?v=20261017a"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-pdf.js?v=20261117"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-slides.js?v=20261016a"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/analisis/derivadas/caja-palomitas-optima/popcorn-box-generator.js?v=20261016c"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/analisis/derivadas/caja-palomitas-optima/popcorn-box-generator.js?v=20261117"></script>

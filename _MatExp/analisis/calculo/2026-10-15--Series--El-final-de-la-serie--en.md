@@ -25,8 +25,8 @@ Ten seconds of the ending of **ZENO**, the year's most watched show, appear on a
 
 The case follows the format of every Calculus Case: it is launched at the end of a class, worked on at home and closed in the next class.
 
-1. **Launch, at the end of a class (15–20 min).** You project the presentation: the leak, the show and its episodes, and the creative team. Each group receives the dossier of one episode and five students receive, in a sealed envelope, the card of a suspect: the creator, the head writer, the writer of the finale, the mathematics adviser and the trailer editor.
-2. **At home (45–60 min).** Each group analyses its episode's forensic exhibit, solves the exercises and chooses the values of its trailer shot. The suspects prepare their role.
+1. **Launch, at the end of a class (15–20 min).** You project the presentation: the leak, the show and its episodes, and the creative team. Each group receives one copy of the dossier of an episode, kept by one of its members, and five students receive, in a sealed envelope, the card of a suspect: the creator, the head writer, the writer of the finale, the mathematics adviser and the trailer editor.
+2. **At home (45–60 min).** Each group, in person or remotely, analyses its episode's forensic exhibit, solves the exercises and chooses the values of its trailer shot. The suspects prepare their role.
 3. **Closing class (60 min).** Pooling in the editing room: each group states its finding and enters its shot, and the class watches its trailer. Then the envelope with the building's records is opened, the suspects are questioned in three rounds and each group presents its accusation. The solution is unique and cannot be reached without the mathematics.
 
 $$
@@ -41,7 +41,7 @@ $$
 
 ## Materials generator
 
-The configurator guides you in four steps. All it really needs is the number of students: from it, the website forms the groups, decides which episodes are worked on and counts how many copies to print. Everything else already has a recommended value.
+The configurator guides you in four steps. All it really needs is the number of students: from it, the website forms the groups, decides which episodes are worked on and counts how many copies to print. Printing is by group: one dossier, one envelope and one board per group; only each suspect's card and the individual check go one per student. Everything else already has a recommended value.
 
 <section class="cc-case sf-case" data-case="series-finale" data-lang="en" aria-label="Series Finale case generator">
   <section class="cc-workspace">
@@ -109,7 +109,7 @@ The configurator guides you in four steps. All it really needs is the number of 
 
   <section id="sf-documents" class="cc-panel cc-documents cc-hidden" aria-labelledby="sf-documents-title">
     <h2 id="sf-documents-title">Activity documents</h2>
-    <p class="cc-download-note">Start with the <strong>printing and distribution guide</strong>: it says what to print, how, how many copies and when each document is handed out. The teacher packet holds the solution and must not circulate. In each tab, the red row downloads a ZIP with all its content; the icons let you view or download each file.</p>
+    <p class="cc-download-note">Start with the <strong>printing and distribution guide</strong>: it says what to print, how, how many copies and when each document is handed out, and how many pages it adds up to. Printing is by group: each group's packet is a single copy. The teacher packet holds the solution and must not circulate. In each tab, the red row downloads a ZIP with all its content; the icons let you view or download each file.</p>
     <div class="cc-tabs" role="tablist" aria-label="Document types">
       <button class="cc-tab-button" type="button" role="tab" aria-selected="true" aria-controls="sf-panel-bundles" data-cc-tab-target="sf-panel-bundles">Packets by role</button>
       <button class="cc-tab-button" type="button" role="tab" aria-selected="false" aria-controls="sf-panel-separate" data-cc-tab-target="sf-panel-separate">Separate documents</button>
@@ -164,9 +164,9 @@ A table of partial sums suggests, but does not prove: a hundred terms of the har
 <script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-validate.js?v=20261016b"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-tex.js?v=20261016b"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-trailer.js?v=20261016b"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-pdf.js?v=20261016b"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-slides.js?v=20261016b"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-docs-student.js?v=20261016b"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-docs-teacher.js?v=20261016b"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-build.js?v=20261016b"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-pdf.js?v=20261117"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-slides.js?v=20261116"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-docs-student.js?v=20261116"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-docs-teacher.js?v=20261116"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-build.js?v=20261117"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-generator.js?v=20261016b"></script>

@@ -14,7 +14,8 @@
  *   defaults: {field: value},                         case fields with their default values
  *   classroom(cfg) -> {students, groups: [{label, role, size}], note?},
  *   context(cfg, t) -> X (anything the renderers need; t, cfg, lang are added),
- *   kicker(X), docs(X) -> [{id, n, title, teacher?, render(w, X), print: {who, copies, how, when}, count?}],
+ *   kicker(X), docs(X) -> [{id, n, title, teacher?, to?, render(w, X), print: {who, copies, how, when}, count?}],
+ *     to: short recipient printed in every page footer ("Equipo A", "Cada grupo"); default print.who
  *   bundles(X) -> [{id, label, docs: [ids], use}],
  *   slides(X) -> [slide] (cc-slides.js), guide(X) -> {before: [..], steps: [..], material: [..]},
  *   summary(X) -> [[label, value]], preview?(X, el),
@@ -88,19 +89,25 @@
     } else {
       doc = PDF().newDoc(X.cfg.format);
       spec.render(writerFor(doc, X), X, spec);
-      PDF().footer(doc, spec.title, { t: X.t });
+      PDF().footer(doc, [part(spec, doc.getNumberOfPages(), X)], { t: X.t });
     }
     return { id: spec.id, label: spec.title, teacher: spec.teacher, fileName: spec.file || `${spec.n}_${stem(spec.title)}.pdf`, pages: doc.getNumberOfPages(), blob: doc.output("blob") };
   }
+  /** Footer part of one document: its name, who receives it and how many pages it takes. */
+  function part(spec, pages, X) {
+    const t = X.t;
+    const to = spec.teacher ? (spec.to || t("Solo profesorado · no se reparte", "Teacher only · not handed out")) : (spec.to || (spec.print && spec.print.who) || "");
+    return { label: `${spec.n ? spec.n + " " : ""}${spec.title}`, to, teacher: !!spec.teacher, pages };
+  }
   function buildBundle(def, bundle, docs, X) {
-    const doc = PDF().newDoc(X.cfg.format);
+    const doc = PDF().newDoc(X.cfg.format), parts = [];
     bundle.docs.forEach((id, k) => {
-      const spec = docs.find((d) => d.id === id);
-      if (spec.slides) { if (k) doc.addPage(SL().SLIDE, "landscape"); SL().pdf(doc, def.slides(X), { banner: X.A.banner, kicker: X.kicker, t: X.t }); return; }
-      if (k) doc.addPage(X.cfg.format, "portrait");
-      spec.render(writerFor(doc, X), X, spec);
+      const spec = docs.find((d) => d.id === id), before = k ? doc.getNumberOfPages() : 0;
+      if (spec.slides) { if (k) doc.addPage(SL().SLIDE, "landscape"); SL().pdf(doc, def.slides(X), { banner: X.A.banner, kicker: X.kicker, t: X.t }); }
+      else { if (k) doc.addPage(X.cfg.format, "portrait"); spec.render(writerFor(doc, X), X, spec); }
+      parts.push(part(spec, doc.getNumberOfPages() - before, X));
     });
-    PDF().footer(doc, bundle.label, { t: X.t });
+    PDF().footer(doc, parts, { t: X.t });
     return { id: bundle.id, label: bundle.label, fileName: `${def.id}_${stem(bundle.label)}.pdf`, blob: doc.output("blob") };
   }
   async function build(id, cfgIn, onStatus = () => {}) {
@@ -128,13 +135,14 @@
       [t("Clase", "Class"), t(`${X.room.students} estudiantes: ${X.room.groups.length} ${X.room.groups.length === 1 ? "grupo" : "grupos"} (${X.room.groups.map((g) => g.size).join(", ")})`, `${X.room.students} students: ${X.room.groups.length} ${X.room.groups.length === 1 ? "group" : "groups"} (${X.room.groups.map((g) => g.size).join(", ")})`)]]);
     w.heading(t("1. Antes de imprimir", "1. Before printing"));
     w.bullets([t("Imprime todo de la misma generación: los documentos de una generación coinciden entre sí. Si cambias la configuración, vuelve a imprimirlo todo.", "Print everything from the same generation: the documents of one generation agree with each other. If you change the configuration, print everything again."),
-      t("La presentación (00) se proyecta: no hace falta imprimirla. Sin proyector, imprime una copia por grupo.", "The presentation (00) is projected: there is no need to print it. Without a projector, print one copy per group."),
+      t("Se imprime por grupos: el material de contexto y de trabajo va una copia por grupo, que la custodia un miembro del grupo y lo trae a la clase de cierre. Solo las hojas que cada estudiante hace a solas (su hoja de rol o la comprobación individual) van una por estudiante.", "Print by group: the context and working material goes one copy per group, kept by one member who brings it to the closing class. Only the sheets each student does alone (their role sheet or the individual check) go one per student."),
+      t("La presentación (00) se proyecta: no hace falta imprimirla. Sin proyector, imprime una copia por grupo. Si usas un aula virtual, puedes además colgar en ella los PDF comunes para que los grupos los consulten en casa.", "The presentation (00) is projected: there is no need to print it. Without a projector, print one copy per group. If you use a virtual classroom, you can also post the shared PDFs there for the groups to consult at home."),
       t("Escala al 100 % («tamaño real»), sin «ajustar a la página»; a doble cara por el borde largo.", "Scale 100% (\"actual size\"), without \"fit to page\"; double-sided along the long edge."), ...(G.before || [])]);
     w.heading(t("2. Documento a documento", "2. Document by document"), { keep: 40 });
     w.table([t("Documento", "Document"), t("Págs.", "Pages"), t("Quién lo recibe", "Who receives it"), t("Copias", "Copies"), t("Cómo se imprime", "How to print"), t("Cuándo", "When")],
       P.docs.filter((d) => d.print).map((d) => [`${d.n} ${d.title}`, pages(d.id), d.print.who, d.print.copies, d.print.how, d.print.when]), [33, 11, 30, 27, 42, 31], { zebra: true });
     const sheets = P.docs.filter((d) => d.count).reduce((s, d) => s + d.count * Number(pages(d.id) || 0), 0);
-    if (sheets) w.paragraph(t(`En total, sin la presentación ni el material docente: unas ${Math.ceil(sheets / 2)} hojas a doble cara.`, `In total, without the presentation or the teacher's material: about ${Math.ceil(sheets / 2)} double-sided sheets.`), { size: 9.5, italic: true });
+    if (sheets) w.paragraph(t(`En total, sin la presentación ni el material docente: ${sheets} páginas, unas ${Math.ceil(sheets / 2)} hojas si todo va a doble cara (${(sheets / Math.max(1, X.room.students)).toFixed(1).replace(".", ",")} páginas por estudiante).`, `In total, without the presentation or the teacher's material: ${sheets} pages, about ${Math.ceil(sheets / 2)} sheets if everything is double-sided (${(sheets / Math.max(1, X.room.students)).toFixed(1)} pages per student).`), { size: 9.5, italic: true });
     w.heading(t("3. Los paquetes de la web", "3. The packets on the website"), { keep: 30 });
     w.paragraph(t("La pestaña «Paquetes por rol» reúne los documentos en un PDF por destinatario. Imprimir por paquetes da el mismo resultado que imprimir los documentos uno a uno.", "The \"Role packets\" tab gathers the documents into one PDF per recipient. Printing by packet gives the same result as printing the documents one by one."));
     const byId = (id) => P.docs.find((d) => d.id === id);

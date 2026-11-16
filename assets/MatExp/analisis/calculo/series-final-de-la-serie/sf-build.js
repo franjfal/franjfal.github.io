@@ -159,38 +159,48 @@
     // count = copies, so that the guide can add up the sheets
     const pr = (who, copies, how, when) => ({ who, copies, how, when });
     const BW = t("Doble cara; blanco y negro", "Double-sided; black and white"), ME = t("Solo para ti", "For you only");
-    const nG = room.groups.length, perCard = room.pairs ? 2 : 1;
+    // printed by group (ESTANDAR, 5.1): one dossier, envelope and board per group; one sheet per
+    // student only for what is done alone (a suspect's card, one per character, and the check)
+    const nG = room.groups.length;
+    // a suspect as the footer of their sealed card names them: number and first name only
+    const SHE = new Set(["vera", "nadia", "alex"]);
+    const suspectLabel = (id, k) => `${SHE.has(id) ? t("Sospechosa", "Suspect") : t("Sospechoso", "Suspect")} ${k + 1} (${SF().people.suspects.find((s) => s.id === id).name.split(" ")[0]})`;
     const docs = [];
     if (priv) docs.push({ id: "print", n: "", teacher: true, title: t("Guía de impresión y reparto", "Printing and distribution guide"), file: t("LEEME_guia_de_impresion_y_reparto.pdf", "README_printing_and_distribution_guide.pdf"), render: R.printGuide });
     if (priv) docs.push({ id: "presentation", n: "00", slides: true, title: t("Presentación del caso", "Case presentation"), render: null,
       print: pr(t("Para proyectar en el lanzamiento y en la clase de cierre", "To project at the launch and in the closing class"), t("Ninguna (1 por grupo si no hay proyector)", "None (1 per group without a projector)"), t("Apaisada 16:9, en color", "Landscape 16:9, in colour"), t("Lanzamiento y clase de cierre", "Launch and closing class")) });
     room.groups.forEach((g, gi) => {
       const k = g.episode;
-      docs.push({ id: `dossier-${k}`, n: `1${k}`, episode: k, count: g.size, title: `${t("Dosier del episodio", "Episode dossier")} ${k} · ${SF().show.episodes[k - 1].title[cfg.lang]}`, render: (w, X) => R.dossier(w, X, k),
-        print: pr(t(`Grupo ${gi + 1}`, `Group ${gi + 1}`), t(`${g.size} (1 por estudiante)`, `${g.size} (1 per student)`), t("Doble cara; en color (fotogramas y pruebas)", "Double-sided; in colour (stills and exhibits)"), t("Lanzamiento; vuelve en la clase de cierre", "Launch; back in the closing class")) });
+      docs.push({ id: `dossier-${k}`, n: `1${k}`, episode: k, count: 1, title: `${t("Dosier del episodio", "Episode dossier")} ${k} · ${SF().show.episodes[k - 1].title[cfg.lang]}`, render: (w, X) => R.dossier(w, X, k),
+        to: t(`Grupo ${gi + 1} · 1 por grupo`, `Group ${gi + 1} · 1 per group`),
+        print: pr(t(`Grupo ${gi + 1} (${g.size} estudiantes)`, `Group ${gi + 1} (${g.size} students)`), t("1 por grupo; lo custodia un miembro", "1 per group; one member keeps it"), t("Doble cara; blanco y negro (el color de los fotogramas es opcional)", "Double-sided; black and white (colour for the stills is optional)"), t("Lanzamiento; vuelve en la clase de cierre", "Launch; back in the closing class")) });
     });
     if (priv) {
-      ["vera", "hugo", "nadia", "elias", "alex"].forEach((id, k) => docs.push({ id: `card-${id}`, n: `2${k + 1}`, suspect: id, confidential: true, count: perCard, title: `${t("Ficha privada", "Private card")} · ${SF().people.suspects.find((s) => s.id === id).name}`, render: (w, X) => R.card(w, X, id),
-        print: pr(SF().people.suspects.find((s) => s.id === id).name, t(`${perCard}, en un sobre cerrado con el nombre por fuera`, `${perCard}, in a sealed envelope with the name outside`), BW, t("Lanzamiento", "Launch")) }));
+      ["vera", "hugo", "nadia", "elias", "alex"].forEach((id, k) => docs.push({ id: `card-${id}`, n: `2${k + 1}`, suspect: id, confidential: true, count: 1, title: `${t("Ficha privada", "Private card")} · ${SF().people.suspects.find((s) => s.id === id).name}`, render: (w, X) => R.card(w, X, id),
+        to: `${suspectLabel(id, k)} · ${t("sobre cerrado", "sealed envelope")}`,
+        print: pr(room.pairs ? t(`La pareja que interpreta a ${SF().people.suspects.find((s) => s.id === id).name} (${suspectLabel(id, k).toLowerCase().replace(/ \(.*$/, "")})`, `The pair who play ${SF().people.suspects.find((s) => s.id === id).name} (${suspectLabel(id, k).toLowerCase().replace(/ \(.*$/, "")})`) : suspectLabel(id, k), t("1, en un sobre cerrado con el nombre por fuera", "1, in a sealed envelope with the name outside"), BW, t("Lanzamiento", "Launch")) }));
       docs.push({ id: "envelope", n: "30", count: nG, title: t("Sobre de la clase de cierre", "Closing-class envelope"), render: R.envelope,
+        to: t("Cada grupo · 1 por grupo, sobre cerrado", "Each group · 1 per group, sealed envelope"),
         print: pr(t("Cada grupo", "Each group"), t(`${nG} (1 por grupo), en un sobre cerrado`, `${nG} (1 per group), in a sealed envelope`), BW, t("Clase de cierre, después de la puesta en común", "Closing class, after the pooling")) });
     }
     docs.push({ id: "board", n: "31", count: nG, title: t("Tablero de evidencias y acusación", "Evidence board and accusation"), render: R.board,
+      to: t("Cada grupo · 1 por grupo", "Each group · 1 per group"),
       print: pr(t("Cada grupo", "Each group"), t(`${nG} (1 por grupo)`, `${nG} (1 per group)`), BW, t("Clase de cierre, con el sobre", "Closing class, with the envelope")) });
     docs.push({ id: "check", n: "32", count: room.students, title: t("Comprobación individual", "Individual check"), render: R.check,
-      print: pr(t("Todos", "Everyone"), t(`${room.students} (1 por estudiante)`, `${room.students} (1 per student)`), t("Una cara; blanco y negro", "One side; black and white"), t("Al final de la clase de cierre (o en casa)", "At the end of the closing class (or at home)")) });
+      to: t("Cada estudiante · 1 por estudiante", "Each student · 1 per student"),
+      print: pr(t("Cada estudiante", "Each student"), t(`${room.students} (1 por estudiante), o se proyecta y se responde en una hoja en blanco`, `${room.students} (1 per student), or project it and answer on a blank sheet`), t("Una cara; blanco y negro", "One side; black and white"), t("Al final de la clase de cierre (o en casa)", "At the end of the closing class (or at home)")) });
     if (priv) {
       docs.push({ id: "guide", n: "90", teacher: true, title: t("Guía docente", "Teacher guide"), render: R.guide, print: pr(ME, "1", BW, t("Antes del lanzamiento", "Before the launch")) });
-      docs.push({ id: "solutions", n: "91", teacher: true, title: t("Solucionario", "Solutions"), render: R.solutions, print: pr(ME, "1", BW, t("Antes del lanzamiento; no circula", "Before the launch; it does not circulate")) });
+      docs.push({ id: "solutions", n: "91", teacher: true, title: t("Solucionario", "Solutions"), render: R.solutions, print: pr(ME, t("En pantalla (1 si lo prefieres en papel)", "On screen (1 if you prefer paper)"), BW, t("Antes del lanzamiento; no circula", "Before the launch; it does not circulate")) });
       docs.push({ id: "resolution", n: "92", teacher: true, title: t("Resolución del caso", "Case resolution"), render: R.resolution, print: pr(ME, "1", BW, t("Antes del lanzamiento; no circula", "Before the launch; it does not circulate")) });
       docs.push({ id: "control", n: "93", teacher: true, title: t("Control de interrogatorios", "Interview control"), render: R.control, print: pr(ME, "1", BW, t("A mano durante la clase de cierre", "At hand during the closing class")) });
     }
     const bundles = room.groups.map((g, gi) => ({ id: `group-${gi + 1}`, label: `${t("Grupo", "Group")} ${gi + 1} · ${t("episodio", "episode")} ${g.episode}`, docs: [`dossier-${g.episode}`],
-      use: t(`${g.size} copias, 1 por estudiante del grupo, en el lanzamiento`, `${g.size} copies, 1 per student in the group, at the launch`) }));
+      use: t(`1 copia para el grupo (${g.size} estudiantes), que custodia un miembro; en el lanzamiento`, `1 copy for the group (${g.size} students), kept by one member; at the launch`) }));
     if (priv) {
-      ["vera", "hugo", "nadia", "elias", "alex"].forEach((id) => { const name = SF().people.suspects.find((s) => s.id === id).name; bundles.push({ id: `suspect-${id}`, label: `${t("Sospechoso", "Suspect")} · ${name}`, docs: [`card-${id}`], use: t(`${perCard} para quien interprete a ${name}, en sobre cerrado, en el lanzamiento`, `${perCard} for whoever plays ${name}, in a sealed envelope, at the launch`) }); });
+      ["vera", "hugo", "nadia", "elias", "alex"].forEach((id) => { const name = SF().people.suspects.find((s) => s.id === id).name; bundles.push({ id: `suspect-${id}`, label: `${t("Sospechoso", "Suspect")} · ${name}`, docs: [`card-${id}`], use: room.pairs ? t(`1 para la pareja que interpreta a ${name}, en sobre cerrado, en el lanzamiento`, `1 for the pair who play ${name}, in a sealed envelope, at the launch`) : t(`1 para quien interprete a ${name}, en sobre cerrado, en el lanzamiento`, `1 for whoever plays ${name}, in a sealed envelope, at the launch`) }); });
       bundles.push({ id: "envelope", label: t("Sobre y tablero · clase de cierre", "Envelope and board · closing class"), docs: ["envelope", "board"], use: t(`${nG} copias, 1 por grupo; el 30, en sobre cerrado hasta la puesta en común`, `${nG} copies, 1 per group; document 30 sealed until the pooling`) });
-      bundles.push({ id: "teacher", label: t("Paquete docente", "Teacher packet"), docs: ["print", "guide", "resolution", "control", "solutions", "envelope"], use: t("1, para ti", "1, for you") });
+      bundles.push({ id: "teacher", label: t("Paquete docente", "Teacher packet"), docs: ["print", "guide", "resolution", "control"], use: t("1, para ti; el solucionario (91) y el sobre (30) se consultan en pantalla", "1, for you; the solutions (91) and the envelope (30) can be read on screen") });
     }
     return { cfg, docs, bundles };
   }
@@ -204,20 +214,29 @@
     const doc = PDF.newDoc(X.cfg.format);
     const w = PDF.writer(doc, { format: X.cfg.format, banner: X.A.banner, kicker: DOCS.kicker(X), t: X.t });
     spec.render(w, X);
-    PDF.footer(doc, spec.title, { t: X.t });
+    PDF.footer(doc, [part(spec, doc.getNumberOfPages(), X)], { t: X.t });
     const fileName = spec.file || `${spec.n}_${stem(spec.title)}.pdf`;
     return { id: spec.id, n: spec.n, label: spec.title, teacher: spec.teacher, confidential: spec.confidential, fileName, pages: doc.getNumberOfPages(), doc, blob: doc.output("blob") };
   }
+  /** Footer part of one document: its number and name, who receives it and how many pages it takes. */
+  function part(spec, pages, X) {
+    const to = spec.teacher ? (spec.to || X.t("Solo profesorado · no se reparte", "Teacher only · not handed out")) : (spec.to || "");
+    return { label: `${spec.n ? spec.n + " " : ""}${spec.title}`, to, teacher: !!spec.teacher, pages };
+  }
+  /** A packet or the complete file: every page keeps the name, recipient and numbering of its own document. */
   function buildBundle(bundle, specs, X) {
-    const doc = PDF.newDoc(X.cfg.format);
+    const doc = PDF.newDoc(X.cfg.format), parts = [];
     bundle.docs.forEach((id, k) => {
-      const spec = specs.find((d) => d.id === id);
-      if (spec.slides) { if (k) doc.addPage(root.SFSlides.SLIDE, "landscape"); root.SFSlides.pdf(doc, root.SFSlides.build(X), X); return; }
-      if (k) doc.addPage(X.cfg.format, "portrait");
-      const w = PDF.writer(doc, { format: X.cfg.format, banner: X.A.banner, kicker: DOCS.kicker(X), t: X.t });
-      spec.render(w, X);
+      const spec = specs.find((d) => d.id === id), before = k ? doc.getNumberOfPages() : 0;
+      if (spec.slides) { if (k) doc.addPage(root.SFSlides.SLIDE, "landscape"); root.SFSlides.pdf(doc, root.SFSlides.build(X), X); }
+      else {
+        if (k) doc.addPage(X.cfg.format, "portrait");
+        const w = PDF.writer(doc, { format: X.cfg.format, banner: X.A.banner, kicker: DOCS.kicker(X), t: X.t });
+        spec.render(w, X);
+      }
+      parts.push(part(spec, doc.getNumberOfPages() - before, X));
     });
-    PDF.footer(doc, bundle.label, { t: X.t });
+    PDF.footer(doc, parts, { t: X.t });
     return { id: bundle.id, label: bundle.label, fileName: `zeno_${stem(bundle.label)}.pdf`, blob: doc.output("blob") };
   }
   /** Everything: separate documents, packets per role and the complete file. */

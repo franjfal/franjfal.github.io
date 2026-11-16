@@ -247,12 +247,12 @@
     w.bullets(t([
       "Cada especialista resuelve su propia hoja antes de la reunión. En la reunión no enseñéis vuestra hoja: explicad lo que sabéis y cómo lo habéis calculado.",
       "Unidades en cada paso: volúmenes en millones de m³, caudales en millones de m³ por hora y tiempos en horas desde el comienzo de la tormenta.",
-      "Traed a la reunión esta hoja y la de vuestra especialidad, resuelta. El reverso de esta hoja se completa entre los tres.",
+      "Esta hoja es del comité: la guarda su custodio, que la trae a la reunión. Cada especialista trae la hoja de su especialidad, resuelta. El reverso de esta hoja se completa entre los tres.",
       "El comité firma una sola recomendación, y tiene que poder comprobarse línea a línea.",
     ], [
       "Each specialist solves their own sheet before the meeting. At the meeting, do not show your sheet: explain what you know and how you calculated it.",
       "Units at every step: volumes in millions of m³, flows in millions of m³ per hour and times in hours from the start of the storm.",
-      "Bring this sheet and your completed specialty sheet to the meeting. The back of this sheet is filled in by the three of you.",
+      "This sheet belongs to the committee: its custodian keeps it and brings it to the meeting. Each specialist brings their completed specialty sheet. The back of this sheet is filled in by the three of you.",
       "The committee signs a single recommendation, and it must be possible to check it line by line.",
     ]), false, { gap: 1.2 });
     if (w.room() > 40) { w.sub(t("Notas para la reunión", "Notes for the meeting"), 14); w.lines("fill"); }
@@ -370,24 +370,24 @@
     if (room.note) w.paragraph(room.note, { size: 9.5, italic: true });
     w.heading(t("El formato", "The format"), { keep: 30 });
     w.bullets(t([
-      "**Lanzamiento, los últimos 18 minutos de una clase.** Proyectas la presentación (00), formas los comités y repartes a cada estudiante la hoja A y la de su especialidad.",
-      "**En casa, 45–60 minutos.** Cada especialista resuelve su hoja y lee la hoja A. Nadie tiene toda la información: la reunión del comité es la próxima clase.",
+      "**Lanzamiento, los últimos 18 minutos de una clase.** Proyectas la presentación (00) y formas los comités; cada comité nombra un custodio. Repartes una hoja A por comité, que guarda el custodio, y a cada especialista la hoja de su especialidad.",
+      "**En casa, 45–60 minutos.** Cada especialista resuelve su hoja a solas; la pregunta del comité está en la hoja A, que guarda el custodio (los demás pueden fotografiarla). Nadie tiene toda la información: la reunión del comité es la próxima clase.",
       "**Clase de cierre, 55 minutos.** Reunión del comité, decisión firmada, audiencia pública con un aviso de última hora, formalización y comprobación individual.",
     ], [
-      "**Launch, the last 18 minutes of a class.** You project the presentation (00), form the committees and give every student Sheet A and the sheet of their specialty.",
-      "**At home, 45–60 minutes.** Each specialist solves their sheet and reads Sheet A. Nobody holds all the information: the committee meets in the next class.",
+      "**Launch, the last 18 minutes of a class.** You project the presentation (00) and form the committees; each committee names a custodian. You hand out one Sheet A per committee, kept by the custodian, and give each specialist the sheet of their specialty.",
+      "**At home, 45–60 minutes.** Each specialist solves their sheet alone; the committee's question is on Sheet A, kept by the custodian (the others can photograph it). Nobody holds all the information: the committee meets in the next class.",
       "**Closing class, 55 minutes.** Committee meeting, signed decision, public hearing with a last-minute warning, formalization and individual check.",
     ]));
     w.heading(t("El lanzamiento, minuto a minuto", "The launch, minute by minute"), { keep: 40 });
     w.table([t("Min.", "Min."), t("Qué haces", "What you do"), t("Diapositivas", "Slides")], t([
       ["3", "Dos preguntas en voz alta: el volumen que entra en media hora a 0.8 millones de m³/h (0.4 millones de m³) y si el volumen puede bajar cuando entra más agua de la que sale (no, con este balance). Si alguien suma un caudal a un volumen, escribe las unidades de $q\\Delta t$.", "4"],
       ["6", `La tormenta, el embalse de ${names.reservoir}, ${names.town} y lo que pide la unidad. Las tres cantidades del caso y sus unidades, sin resolver nada.`, "1–3, 5"],
-      ["6", "Los tres especialistas y los comités de esta clase. Forma los comités y reparte: a cada estudiante, la hoja A y la de su especialidad.", "6–7"],
+      ["6", "Los tres especialistas y los comités de esta clase. Forma los comités, que nombran un custodio, y reparte: una hoja A por comité, al custodio; a cada especialista, la hoja de su especialidad.", "6–7"],
       ["3", "Lo que cada uno trae a la clase de cierre. Recuerda la norma: en la reunión se explica, no se enseña la hoja.", "8"],
     ], [
       ["3", "Two questions aloud: the volume that flows in over half an hour at 0.8 million m³/h (0.4 million m³) and whether the volume can fall when more water flows in than out (no, under this balance). If someone adds a flow to a volume, write out the units of $q\\Delta t$.", "4"],
       ["6", `The storm, the ${names.reservoir} reservoir, ${names.town} and what the unit asks for. The three quantities of the case and their units, without solving anything.`, "1–3, 5"],
-      ["6", "The three specialists and this class's committees. Form the committees and hand out: to every student, Sheet A and the sheet of their specialty.", "6–7"],
+      ["6", "The three specialists and this class's committees. Form the committees, which name a custodian, and hand out: one Sheet A per committee, to the custodian; to each specialist, the sheet of their specialty.", "6–7"],
       ["3", "What each of them brings to the closing class. Recall the rule: at the meeting you explain, you do not show your sheet.", "8"],
     ]), [12, 140, 28], { zebra: true });
     w.heading(t("En casa: lo que hace cada especialista", "At home: what each specialist does"), { keep: 30 });
@@ -417,8 +417,8 @@
       ["\"The dam is safe.\"", "It is forgotten that everything rests on a model and a forecast.", "And if more water comes in than forecast? How much more can your decision take?"],
     ]), [52, 52, 76], { zebra: true });
     w.heading(t("Si falta alguien", "If someone is missing"), { keep: 24 });
-    w.paragraph(t("Un comité al que le falta un especialista en la clase de cierre puede seguir: dale el resultado de esa hoja como «dato del expediente» (está en el solucionario) y pide al comité que lo compruebe con un cálculo rápido. Si faltan dos, reparte a los presentes entre otros comités.",
-      "A committee missing a specialist in the closing class can carry on: give it that sheet's result as \"a figure from the file\" (it is in the solutions) and ask the committee to check it with a quick calculation. If two are missing, spread those present over other committees."));
+    w.paragraph(t("Un comité al que le falta un especialista en la clase de cierre puede seguir: dale el resultado de esa hoja como «dato del expediente» (está en el solucionario) y pide al comité que lo compruebe con un cálculo rápido. Si faltan dos, reparte a los presentes entre otros comités. Si falta el custodio con la hoja A, el comité usa la copia de reserva.",
+      "A committee missing a specialist in the closing class can carry on: give it that sheet's result as \"a figure from the file\" (it is in the solutions) and ask the committee to check it with a quick calculation. If two are missing, spread those present over other committees. If the custodian is missing with Sheet A, the committee uses the spare copy."));
     w.heading(t("Evaluación", "Assessment"), { keep: 24 });
     w.bullets(t([
       "Las dos integrales, con su significado y sus unidades: área por espesor, caudal por tiempo.",
@@ -562,12 +562,12 @@
     for (let p = 0; p < pages; p += 1) {
       out.push({ title: t("Los comités de esta clase", "This class's committees") + (pages > 1 ? ` (${p + 1}/${pages})` : ""),
         table: { head: [t("Comité", "Committee"), t("Topografía", "Topography"), t("Hidrología", "Hydrology"), t("Municipio", "Town"), t("Estudiantes", "Students")], rows: rows.slice(p * per, p * per + per), widths: [40, 40, 40, 40, 40] },
-        note: p === pages - 1 ? t("Todos reciben la hoja A; cada especialista, además, la hoja de su especialidad.", "Everyone receives Sheet A; each specialist also receives the sheet of their specialty.") + (room.note ? ` ${room.note}` : "") : null });
+        note: p === pages - 1 ? t("Cada comité recibe una hoja A, que guarda su custodio; cada especialista recibe la hoja de su especialidad.", "Each committee receives one Sheet A, kept by its custodian; each specialist receives the sheet of their specialty.") + (room.note ? ` ${room.note}` : "") : null });
     }
     out.push(
       { title: t("Para la clase de cierre", "For the closing class"),
-        bullets: t(["**Vuestra hoja resuelta**, con unidades en cada paso.", "**La hoja A**: en su segunda página, el comité escribirá su decisión.", "En la reunión, **explicad** lo que sabéis: no enseñéis vuestra hoja.", "Cada especialista es imprescindible: sin uno de vosotros, el comité no puede decidir."],
-          ["**Your completed sheet**, with units at every step.", "**Sheet A**: on its second page, the committee will write its decision.", "At the meeting, **explain** what you know: do not show your sheet.", "Every specialist is essential: without one of you, the committee cannot decide."]) },
+        bullets: t(["**Vuestra hoja resuelta**, con unidades en cada paso.", "**La hoja A**, que trae el custodio: en su segunda página, el comité escribirá su decisión.", "En la reunión, **explicad** lo que sabéis: no enseñéis vuestra hoja.", "Cada especialista es imprescindible: sin uno de vosotros, el comité no puede decidir."],
+          ["**Your completed sheet**, with units at every step.", "**Sheet A**, brought by the custodian: on its second page, the committee will write its decision.", "At the meeting, **explain** what you know: do not show your sheet.", "Every specialist is essential: without one of you, the committee cannot decide."]) },
       { title: t("La clase de cierre", "The closing class"), table: { head: [t("Minutos", "Minutes"), t("Qué hacemos", "What we do")], rows: closingPlan(X).map((r) => [r[0], r[3]]), widths: [22, 178] } },
       { title: t("La recomendación del comité", "The committee's recommendation"),
         bullets: t(["El agua que hay ahora y cómo se ha calculado.", "El agua que llegará y el volumen $V(t)$ en cada instante.", "El caudal elegido y por qué se descarta cada uno de los demás.", "Por qué el límite se respeta **durante toda** la tormenta.", "Qué dato nuevo obligaría a revisarla."],
@@ -622,34 +622,35 @@
     },
     kicker: (X) => `Calculus Cases · ${X.t("Caso 5 · La presa", "Case 5 · The Dam")}`,
     docs(X) {
-      const { t, room } = X, n = room.students;
+      const { t, room } = X, n = room.students, g = room.groups.length;
       const nB = room.groups.reduce((s, g) => s + g.B, 0), nC = room.groups.reduce((s, g) => s + g.C, 0), nD = room.groups.reduce((s, g) => s + g.D, 0);
       X.counts = { nB, nC, nD };
       const BW = t("Doble cara; blanco y negro", "Double-sided; black and white");
       const pr = (who, copies, how, when) => ({ who, copies, how, when });
       const per = (k, who) => t(`${k} (1 por ${who})`, `${k} (1 per ${who})`);
       return [
-        { id: "sheetA", n: "01", count: n, title: t("Hoja A · La pregunta del comité", "Sheet A · The committee's question"), render: sheetA,
-          print: pr(t("Todos", "Everyone"), per(n, t("estudiante", "student")), t("Doble cara (la segunda página es la de la decisión)", "Double-sided (the second page is the decision page)"), t("Lanzamiento; vuelve en la clase de cierre", "Launch; back in the closing class")) },
-        { id: "sheetB", n: "02", count: nB, title: t("Hoja B · Levantamiento del embalse", "Sheet B · Reservoir survey"), render: sheetB,
+        { id: "sheetA", n: "01", to: t("Custodio de cada comité · 1 por comité", "Each committee's custodian · 1 per committee"), count: g, title: t("Hoja A · La pregunta del comité", "Sheet A · The committee's question"), render: sheetA,
+          print: pr(t("Cada comité; la guarda su custodio", "Each committee; its custodian keeps it"), per(g, t("comité", "committee")), t("Doble cara (la segunda página es la de la decisión)", "Double-sided (the second page is the decision page)"), t("Lanzamiento; vuelve en la clase de cierre", "Launch; back in the closing class")) },
+        { id: "sheetB", n: "02", to: t("Especialista de topografía", "Topography specialist"), count: nB, title: t("Hoja B · Levantamiento del embalse", "Sheet B · Reservoir survey"), render: sheetB,
           print: pr(t("Especialistas de topografía", "Topography specialists"), per(nB, t("especialista", "specialist")), BW, t("Lanzamiento", "Launch")) },
-        { id: "sheetC", n: "03", count: nC, title: t("Hoja C · Previsión de la tormenta", "Sheet C · Storm forecast"), render: sheetC,
+        { id: "sheetC", n: "03", to: t("Especialista de hidrología", "Hydrology specialist"), count: nC, title: t("Hoja C · Previsión de la tormenta", "Sheet C · Storm forecast"), render: sheetC,
           print: pr(t("Especialistas de hidrología", "Hydrology specialists"), per(nC, t("especialista", "specialist")), BW, t("Lanzamiento", "Launch")) },
-        { id: "sheetD", n: "04", count: nD, title: t("Hoja D · El municipio aguas abajo", "Sheet D · The town downstream"), render: sheetD,
+        { id: "sheetD", n: "04", to: t("Representante del municipio · 1 por comité", "Town representative · 1 per committee"), count: nD, title: t("Hoja D · El municipio aguas abajo", "Sheet D · The town downstream"), render: sheetD,
           print: pr(t("Representantes del municipio", "Town representatives"), per(nD, t("comité", "committee")), BW, t("Lanzamiento", "Launch")) },
-        { id: "check", n: "05", count: n, title: t("Comprobación individual", "Individual check"), render: check,
-          print: pr(t("Todos", "Everyone"), per(n, t("estudiante", "student")), t("Una cara; blanco y negro", "One side; black and white"), t("Final de la clase de cierre", "End of the closing class")) },
+        { id: "check", n: "05", to: t("Cada estudiante · 1 por estudiante", "Each student · 1 per student"), count: n, title: t("Comprobación individual", "Individual check"), render: check,
+          print: pr(t("Cada estudiante, a solas", "Each student, alone"), per(n, t("estudiante", "student")), t("Una cara; blanco y negro (o se proyecta y se responde en una hoja en blanco)", "One side; black and white (or project it and answer on a blank sheet)"), t("Final de la clase de cierre", "End of the closing class")) },
         { id: "guide", n: "90", teacher: true, title: t("Guía docente", "Teacher guide"), render: guide, print: pr(t("Solo para ti", "For you only"), "1", BW, t("Antes del lanzamiento", "Before the launch")) },
         { id: "solution", n: "91", teacher: true, title: t("Solucionario", "Solutions"), render: solution, print: pr(t("Solo para ti", "For you only"), "1", BW, t("Antes del lanzamiento; no circula", "Before the launch; it does not circulate")) },
       ];
     },
     bundles(X) {
-      const { t, room } = X, { nB, nC, nD } = X.counts;
+      const { t, room } = X, { nB, nC, nD } = X.counts, g = room.groups.length;
       return [
-        { id: "topography", label: t("Topografía · hojas A y B", "Topography · sheets A and B"), docs: ["sheetA", "sheetB"], use: t(`${nB} copias, 1 por especialista de topografía, en el lanzamiento`, `${nB} copies, 1 per topography specialist, at the launch`) },
-        { id: "hydrology", label: t("Hidrología · hojas A y C", "Hydrology · sheets A and C"), docs: ["sheetA", "sheetC"], use: t(`${nC} copias, 1 por especialista de hidrología, en el lanzamiento`, `${nC} copies, 1 per hydrology specialist, at the launch`) },
-        { id: "town", label: t("Municipio · hojas A y D", "Town · sheets A and D"), docs: ["sheetA", "sheetD"], use: t(`${nD} copias, 1 por comité, en el lanzamiento`, `${nD} copies, 1 per committee, at the launch`) },
-        { id: "closing", label: t("Clase de cierre · comprobación individual", "Closing class · individual check"), docs: ["check"], use: t(`${room.students} copias, 1 por estudiante, al final de la clase de cierre`, `${room.students} copies, 1 per student, at the end of the closing class`) },
+        { id: "committee", label: t("Comité · hoja A", "Committee · sheet A"), docs: ["sheetA"], use: t(`${g} copias, 1 por comité (la guarda su custodio), en el lanzamiento`, `${g} copies, 1 per committee (kept by its custodian), at the launch`) },
+        { id: "topography", label: t("Topografía · hoja B", "Topography · sheet B"), docs: ["sheetB"], use: t(`${nB} copias, 1 por especialista de topografía, en el lanzamiento`, `${nB} copies, 1 per topography specialist, at the launch`) },
+        { id: "hydrology", label: t("Hidrología · hoja C", "Hydrology · sheet C"), docs: ["sheetC"], use: t(`${nC} copias, 1 por especialista de hidrología, en el lanzamiento`, `${nC} copies, 1 per hydrology specialist, at the launch`) },
+        { id: "town", label: t("Municipio · hoja D", "Town · sheet D"), docs: ["sheetD"], use: t(`${nD} copias, 1 por representante del municipio (uno por comité), en el lanzamiento`, `${nD} copies, 1 per town representative (one per committee), at the launch`) },
+        { id: "closing", label: t("Clase de cierre · comprobación individual", "Closing class · individual check"), docs: ["check"], use: t(`${room.students} copias, 1 por estudiante, al final de la clase de cierre (o se proyecta)`, `${room.students} copies, 1 per student, at the end of the closing class (or project it)`) },
         { id: "teacher", label: t("Paquete docente", "Teacher packet"), docs: ["guide", "solution"], use: t("1, para ti", "1, for you") },
       ];
     },
@@ -660,19 +661,20 @@
       return {
         before: [t("Todo en blanco y negro. La hoja A va a doble cara: su segunda página es la de la decisión del comité.", "Everything in black and white. Sheet A is double-sided: its second page is the committee's decision page.")],
         steps: t([
-          `Antes del lanzamiento. Imprime ${room.students} hojas A, ${nB} hojas B, ${nC} hojas C y ${nD} hojas D (o los tres paquetes por especialidad), ${room.students} comprobaciones individuales y el paquete docente. Cada hoja del alumnado cabe en un folio a doble cara: no hace falta grapar.`,
-          `Lanzamiento, al final de una clase. Proyecta la presentación (00). En la diapositiva «Los comités de esta clase», forma los ${g} comités y reparte: a cada estudiante, la hoja A y la de su especialidad.`,
-          "En casa. Cada especialista resuelve su hoja; la segunda página de la hoja A se deja en blanco.",
-          "Clase de cierre. Los comités se reúnen con sus hojas y completan la segunda página de la hoja A; al final de la audiencia, recoge una hoja A firmada por comité. Reparte la comprobación individual (05) en los últimos minutos.",
+          `Antes del lanzamiento. Imprime ${g} hojas A (una por comité), ${nB} hojas B, ${nC} hojas C y ${nD} hojas D (una por especialista), ${room.students} comprobaciones individuales y el paquete docente, más una copia de reserva de cada hoja. Cada hoja del alumnado cabe en un folio a doble cara: no hace falta grapar.`,
+          `Lanzamiento, al final de una clase. Proyecta la presentación (00). En la diapositiva «Los comités de esta clase», forma los ${g} comités y pide a cada uno que nombre un custodio. Reparte la hoja A al custodio de cada comité y, a cada especialista, la hoja de su especialidad.`,
+          "En casa. Cada especialista resuelve su hoja a solas. El custodio guarda la hoja A, cuya segunda página se deja en blanco; si lo prefieres, cuelga la hoja A en el aula virtual para que todos la consulten (las hojas B, C y D no, porque cada especialista solo debe conocer la suya).",
+          "Clase de cierre. Los comités se reúnen con sus hojas y completan la segunda página de la hoja A; al final de la audiencia, recoge una hoja A firmada por comité. Reparte la comprobación individual (05) en los últimos minutos, o proyéctala y que cada estudiante responda en una hoja en blanco.",
           "La guía docente y el solucionario no salen de tus manos.",
         ], [
-          `Before the launch. Print ${room.students} copies of Sheet A, ${nB} of Sheet B, ${nC} of Sheet C and ${nD} of Sheet D (or the three specialty packets), ${room.students} individual checks and the teacher packet. Each student sheet fits on one double-sided page: no stapling needed.`,
-          `Launch, at the end of a class. Project the presentation (00). On the slide "This class's committees", form the ${g} committees and hand out: to every student, Sheet A and the sheet of their specialty.`,
-          "At home. Each specialist solves their sheet; the second page of Sheet A is left blank.",
-          "Closing class. The committees meet with their sheets and fill in the second page of Sheet A; at the end of the hearing, collect one signed Sheet A per committee. Hand out the individual check (05) in the last minutes.",
+          `Before the launch. Print ${g} copies of Sheet A (one per committee), ${nB} of Sheet B, ${nC} of Sheet C and ${nD} of Sheet D (one per specialist), ${room.students} individual checks and the teacher packet, plus one spare copy of each sheet. Each student sheet fits on one double-sided page: no stapling needed.`,
+          `Launch, at the end of a class. Project the presentation (00). On the slide "This class's committees", form the ${g} committees and ask each one to name a custodian. Hand Sheet A to each committee's custodian and, to each specialist, the sheet of their specialty.`,
+          "At home. Each specialist solves their sheet alone. The custodian keeps Sheet A, whose second page is left blank; if you like, post Sheet A on the virtual classroom so everyone can consult it (not sheets B, C and D: each specialist should only know their own).",
+          "Closing class. The committees meet with their sheets and fill in the second page of Sheet A; at the end of the hearing, collect one signed Sheet A per committee. Hand out the individual check (05) in the last minutes, or project it and have each student answer on a blank sheet.",
           "The teacher guide and the solutions stay with you.",
         ]),
-        material: [t("Un proyector para la presentación en el lanzamiento y en la clase de cierre (sin proyector, una copia de la presentación por comité). Calculadora.", "A projector for the presentation at the launch and in the closing class (without one, one copy of the presentation per committee). A calculator.")],
+        material: [t("Un proyector para la presentación en el lanzamiento y en la clase de cierre (sin proyector, una copia de la presentación por comité). Calculadora.", "A projector for the presentation at the launch and in the closing class (without one, one copy of the presentation per committee). A calculator."),
+          t("Una copia de reserva de cada hoja (A, B, C y D), no una por comité: sirve si falta un custodio o se pierde una hoja. No hacen falta sobres.", "One spare copy of each sheet (A, B, C and D), not one per committee: it covers a missing custodian or a lost sheet. No envelopes are needed.")],
       };
     },
     summary(X) {
@@ -680,7 +682,7 @@
       if (!X.counts) DEF.docs(X);
       const k = X.counts;
       return [[t("Estudiantes", "Students"), String(room.students)], [t("Comités", "Committees"), `${room.groups.length} (${room.groups.map((g) => g.size).join(", ")})`],
-        [t("Hojas A · B · C · D", "Sheets A · B · C · D"), `${room.students} · ${k.nB} · ${k.nC} · ${k.nD}`], [t("Datos", "Data"), X.S.id === "book" ? t("los del libro", "those in the book") : t("segunda tormenta", "second storm")],
+        [t("Hojas A · B · C · D", "Sheets A · B · C · D"), `${room.groups.length} · ${k.nB} · ${k.nC} · ${k.nD}`], [t("Datos", "Data"), X.S.id === "book" ? t("los del libro", "those in the book") : t("segunda tormenta", "second storm")],
         [t("Formato", "Format"), t("lanzamiento 18 min · casa 45–60 · cierre 55", "launch 18 min · home 45–60 · closing 55")]];
     },
     preview,

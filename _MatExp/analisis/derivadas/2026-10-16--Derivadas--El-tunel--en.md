@@ -28,7 +28,7 @@ The case follows the format of every Calculus Case:
 
 1. **Launch, at the end of a class (15–20 min).** You project the presentation: the two photographs, the consultant's question, two diagnostic questions, the roles and your class's teams. Each team receives its Sheets A, B, C and D, and each student reads their own without showing it.
 2. **At home (45–60 min per team).** Each student completes their sheet and the team exchanges what it needs: the averages, the limit in m/s and which claims can be tested. The coordinator starts the report.
-3. **Closing class (55 min).** Pooling of the estimates, the local model on each side of the exit (the decisive part), report and cross-review between teams, debrief and an individual check.
+3. **Closing class (55 min).** Pooling of the estimates, the local model on each side of the exit (the decisive part: one pair per side, with one sheet per team), report and cross-review between teams, debrief and an individual check.
 
 $$
 v_{\text{average}}=\frac{s(b)-s(a)}{b-a}
@@ -40,7 +40,7 @@ $$
 
 ## Materials generator
 
-The configurator guides you in four steps. The only thing you must enter is the number of students: from it, the website forms teams of three or four and works out how many copies to print. Everything else already has a recommended value, the same as in the book.
+The configurator guides you in four steps. The only thing you must enter is the number of students: from it, the website forms teams of three or four and works out how many copies to print: one set of Sheets A–D and one local model per team, and one individual check per student. Everything else already has a recommended value, the same as in the book.
 
 <section class="cc-case tunnel-case" data-case="tunnel" data-lang="en" aria-label="Generator for the case The Tunnel">
   <section class="cc-workspace">
@@ -103,7 +103,7 @@ The configurator guides you in four steps. The only thing you must enter is the 
 
   <section id="tunnel-documents" class="cc-panel cc-documents cc-hidden" aria-labelledby="tunnel-documents-title">
     <h2 id="tunnel-documents-title">Activity documents</h2>
-    <p class="cc-download-note">Start with the <strong>printing and distribution guide</strong>: it says what to print, how, how many copies and when each document is handed out. The teacher packet contains the solution and must not circulate. In each tab, the red row downloads a ZIP with everything in it; the icons let you view or download each file.</p>
+    <p class="cc-download-note">Start with the <strong>printing and distribution guide</strong>: it says what to print, how, how many copies and when each document is handed out, and at the foot of its table it counts the pages to print. Printing is by team: Sheets A–D, one set per team (each sheet belongs to one role), and the local model, one per team; only the individual check, one page long, goes one per student. The teacher packet contains the solution and must not circulate. In each tab, the red row downloads a ZIP with everything in it; the icons let you view or download each file.</p>
     <div class="cc-tabs" role="tablist" aria-label="Document types">
       <button class="cc-tab-button" type="button" role="tab" aria-selected="true" aria-controls="tunnel-panel-bundles" data-cc-tab-target="tunnel-panel-bundles">Role packets</button>
       <button class="cc-tab-button" type="button" role="tab" aria-selected="false" aria-controls="tunnel-panel-separate" data-cc-tab-target="tunnel-panel-separate">Separate documents</button>
@@ -136,7 +136,7 @@ The five averages of the book's record are 23, 22.5, 20.5, 19 and 21.5 m/s, and 
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/cc-projector.js?v=20261016a"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-fonts.js?v=20261016a"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-tex.js?v=20261017a"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-pdf.js?v=20261017a"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-pdf.js?v=20261117a"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-slides.js?v=20261016a"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-generator.js?v=20261017a"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/analisis/derivadas/tunel/tunnel.js?v=20261017a"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-generator.js?v=20261117"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/analisis/derivadas/tunel/tunnel.js?v=20261117"></script>

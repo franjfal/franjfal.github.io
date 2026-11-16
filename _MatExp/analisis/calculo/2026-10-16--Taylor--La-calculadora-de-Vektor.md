@@ -26,7 +26,7 @@ El giro del caso es que la supuesta copia supera las pruebas y el original no: l
 
 El caso sigue el formato de todos los Calculus Cases:
 
-1. **Lanzamiento, al final de una clase (18 min).** Dos preguntas de diagnóstico y la presentación proyectada: el caso, el encargo del inspector jefe, los tres roles y los equipos de la clase. Cada estudiante recibe la hoja de su rol (A, B o C).
+1. **Lanzamiento, al final de una clase (18 min).** Dos preguntas de diagnóstico y la presentación proyectada: el caso, el encargo del inspector jefe, los tres roles y los equipos de la clase. Cada equipo recibe una hoja A, una B y una C, y cada especialista se queda la de su rol.
 2. **En casa (45–60 min por equipo).** Cada especialista trabaja su hoja a solas y después el equipo se reúne, en persona o en línea, e intercambia los datos de viva voz: el polinomio $$P_3$$ y sus salidas, las diferencias con las lecturas y una corrección compatible, los errores y el veredicto de la tolerancia.
 3. **Clase de cierre (55 min).** Puesta en común; las **tiras de términos** (hoja D, una por equipo), que convierten cada término en algo que se coloca sobre la mesa y se suma con su signo; una audiencia en la que cada equipo dice lo que certifica, lo que conjetura y lo que falta; la formalización, el dictamen del equipo y una comprobación individual.
 
@@ -40,7 +40,7 @@ $$
 
 ## Generador de materiales
 
-El configurador te guía en cuatro pasos. Lo único imprescindible es el número de estudiantes: con él, la web forma los equipos de tres especialistas (con alguno de cuatro si sobran estudiantes) y calcula cuántas copias de cada hoja hay que imprimir. Todo lo demás tiene ya un valor recomendado, que es el del libro.
+El configurador te guía en cuatro pasos. Lo único imprescindible es el número de estudiantes: con él, la web forma los equipos de tres especialistas (con alguno de cuatro si sobran estudiantes) y calcula cuántas copias de cada hoja hay que imprimir. Casi todo se imprime una vez por equipo: una hoja de cada rol, que trabaja a solas su especialista, y la hoja D, que el equipo completa en común; solo la comprobación individual va una por estudiante, y también puede proyectarse. Todo lo demás tiene ya un valor recomendado, que es el del libro.
 
 <section class="cc-case vektor-case" data-case="vektor" data-lang="es" aria-label="Generador del caso La calculadora de Vektor">
   <section class="cc-workspace">
@@ -48,7 +48,7 @@ El configurador te guía en cuatro pasos. Lo único imprescindible es el número
       <h2>Configura el caso</h2>
       <section class="cc-step" data-cc-step-title="Tu clase">
         <h3>1. Tu clase</h3>
-        <p class="cc-step-help">¿Cuántos estudiantes tienes? La web forma equipos de tres especialistas: archivo (A), inspección (B) y validación (C). Si el número no es múltiplo de tres, uno o dos equipos son de cuatro y en ellos dos estudiantes comparten un rol y una hoja (primero inspección, después archivo).</p>
+        <p class="cc-step-help">¿Cuántos estudiantes tienes? La web forma equipos de tres especialistas: archivo (A), inspección (B) y validación (C). Si el número no es múltiplo de tres, uno o dos equipos son de cuatro y en ellos dos estudiantes comparten un rol y una hoja (primero inspección, después archivo). Las copias no dependen de eso: una hoja de cada rol por equipo.</p>
         <label>Número de estudiantes
           <input id="vektor-students" type="number" min="6" max="45" step="1" value="24">
         </label>
@@ -100,7 +100,7 @@ El configurador te guía en cuatro pasos. Lo único imprescindible es el número
 
   <section id="vektor-documents" class="cc-panel cc-documents cc-hidden" aria-labelledby="vektor-documents-title">
     <h2 id="vektor-documents-title">Documentos de la actividad</h2>
-    <p class="cc-download-note">Empieza por la <strong>guía de impresión y reparto</strong>: dice qué imprimir, cómo, cuántas copias y cuándo se entrega cada documento. El paquete docente contiene la solución y no debe circular. En cada pestaña, la fila roja descarga un ZIP con todo su contenido; los iconos permiten ver o descargar cada archivo.</p>
+    <p class="cc-download-note">Empieza por la <strong>guía de impresión y reparto</strong>: dice qué imprimir, cómo, cuántas copias y cuándo se entrega cada documento, y cuántas páginas suma el material del alumnado. Casi todo va una copia por equipo. El paquete docente contiene la solución y no debe circular. En cada pestaña, la fila roja descarga un ZIP con todo su contenido; los iconos permiten ver o descargar cada archivo.</p>
     <div class="cc-tabs" role="tablist" aria-label="Tipos de documentos">
       <button class="cc-tab-button" type="button" role="tab" aria-selected="true" aria-controls="vektor-panel-bundles" data-cc-tab-target="vektor-panel-bundles">Paquetes por rol</button>
       <button class="cc-tab-button" type="button" role="tab" aria-selected="false" aria-controls="vektor-panel-separate" data-cc-tab-target="vektor-panel-separate">Documentos separados</button>
@@ -132,7 +132,7 @@ Como todas las derivadas de $$e^x$$ valen 1 en cero, el polinomio de Argen es $$
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/cc-projector.js?v=20261016a"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-fonts.js?v=20261016a"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-tex.js?v=20261017a"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-pdf.js?v=20261017a"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-pdf.js?v=20261117a"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-slides.js?v=20261016a"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-generator.js?v=20261017a"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/calculadora-vektor/vektor.js?v=20261016a"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-generator.js?v=20261117"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/calculadora-vektor/vektor.js?v=20261117"></script>

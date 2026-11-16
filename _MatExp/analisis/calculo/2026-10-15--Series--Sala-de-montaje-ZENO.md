@@ -37,7 +37,7 @@ Esta es la sala de montaje del caso **El final de la serie**. En la clase de cie
 <script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-tex.js?v=20261016b"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-trailer.js?v=20261016b"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-audio.js?v=20261016b"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-pdf.js?v=20261016b"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-docs-student.js?v=20261016b"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-build.js?v=20261016b"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-pdf.js?v=20261117"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-docs-student.js?v=20261116"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-build.js?v=20261117"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-app.js?v=20261016b"></script>

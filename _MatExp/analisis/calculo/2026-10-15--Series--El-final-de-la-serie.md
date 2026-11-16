@@ -25,8 +25,8 @@ Diez segundos del final de **ZENO**, la serie más vista del año, aparecen de m
 
 El caso sigue el formato de todos los Calculus Cases: se lanza al final de una clase, se trabaja en casa y se cierra en la clase siguiente.
 
-1. **Lanzamiento, al final de una clase (15–20 min).** Proyectas la presentación: la filtración, la serie y sus episodios, y el equipo creativo. Cada grupo recibe el dosier de un episodio y cinco estudiantes reciben, en sobre cerrado, la ficha de un sospechoso: la creadora, el guionista principal, la guionista del final, el asesor matemático y la montadora del tráiler.
-2. **En casa (45–60 min).** Cada grupo analiza la prueba forense de su episodio, resuelve los ejercicios y elige los valores de su plano del tráiler. Los sospechosos preparan su papel.
+1. **Lanzamiento, al final de una clase (15–20 min).** Proyectas la presentación: la filtración, la serie y sus episodios, y el equipo creativo. Cada grupo recibe un ejemplar del dosier de un episodio, que custodia uno de sus miembros, y cinco estudiantes reciben, en sobre cerrado, la ficha de un sospechoso: la creadora, el guionista principal, la guionista del final, el asesor matemático y la montadora del tráiler.
+2. **En casa (45–60 min).** Cada grupo, en persona o a distancia, analiza la prueba forense de su episodio, resuelve los ejercicios y elige los valores de su plano del tráiler. Los sospechosos preparan su papel.
 3. **Clase de cierre (60 min).** Puesta en común en la sala de montaje: cada grupo dice su hallazgo e introduce su plano, y la clase ve su tráiler. Después se abre el sobre con los registros del edificio, se interroga a los sospechosos en tres rondas y cada grupo presenta su acusación. La solución es única y no se alcanza sin las matemáticas.
 
 $$
@@ -41,7 +41,7 @@ $$
 
 ## Generador de materiales
 
-El configurador te guía en cuatro pasos. Lo único imprescindible es el número de estudiantes: con él, la web forma los grupos, decide qué episodios se trabajan y calcula cuántas copias hay que imprimir. Todo lo demás tiene ya un valor recomendado.
+El configurador te guía en cuatro pasos. Lo único imprescindible es el número de estudiantes: con él, la web forma los grupos, decide qué episodios se trabajan y calcula cuántas copias hay que imprimir. Se imprime por grupos: un dosier, un sobre y un tablero por grupo; solo la ficha de cada sospechoso y la comprobación individual van por estudiante. Todo lo demás tiene ya un valor recomendado.
 
 <section class="cc-case sf-case" data-case="series-finale" data-lang="es" aria-label="Generador del caso El final de la serie">
   <section class="cc-workspace">
@@ -109,7 +109,7 @@ El configurador te guía en cuatro pasos. Lo único imprescindible es el número
 
   <section id="sf-documents" class="cc-panel cc-documents cc-hidden" aria-labelledby="sf-documents-title">
     <h2 id="sf-documents-title">Documentos de la actividad</h2>
-    <p class="cc-download-note">Empieza por la <strong>guía de impresión y reparto</strong>: dice qué imprimir, cómo, cuántas copias y cuándo se entrega cada documento. El paquete docente contiene la solución y no debe circular. En cada pestaña, la fila roja descarga un ZIP con todo su contenido; los iconos permiten ver o descargar cada archivo.</p>
+    <p class="cc-download-note">Empieza por la <strong>guía de impresión y reparto</strong>: dice qué imprimir, cómo, cuántas copias y cuándo se entrega cada documento, y cuántas páginas suma en total. Se imprime por grupos: los paquetes de cada grupo son una sola copia. El paquete docente contiene la solución y no debe circular. En cada pestaña, la fila roja descarga un ZIP con todo su contenido; los iconos permiten ver o descargar cada archivo.</p>
     <div class="cc-tabs" role="tablist" aria-label="Tipos de documentos">
       <button class="cc-tab-button" type="button" role="tab" aria-selected="true" aria-controls="sf-panel-bundles" data-cc-tab-target="sf-panel-bundles">Paquetes por rol</button>
       <button class="cc-tab-button" type="button" role="tab" aria-selected="false" aria-controls="sf-panel-separate" data-cc-tab-target="sf-panel-separate">Documentos separados</button>
@@ -164,9 +164,9 @@ Una tabla de sumas parciales sugiere, pero no demuestra: cien términos de la se
 <script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-validate.js?v=20261016b"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-tex.js?v=20261016b"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-trailer.js?v=20261016b"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-pdf.js?v=20261016b"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-slides.js?v=20261016b"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-docs-student.js?v=20261016b"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-docs-teacher.js?v=20261016b"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-build.js?v=20261016b"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-pdf.js?v=20261117"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-slides.js?v=20261116"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-docs-student.js?v=20261116"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-docs-teacher.js?v=20261116"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-build.js?v=20261117"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/analisis/calculo/series-final-de-la-serie/sf-generator.js?v=20261016b"></script>

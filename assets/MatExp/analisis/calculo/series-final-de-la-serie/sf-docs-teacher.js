@@ -62,20 +62,22 @@
       "Imprime todo de la misma generación: dosieres, fichas, sobre y solucionario de una generación coinciden entre sí. Si cambias la configuración, vuelve a imprimirlo todo.",
       "La presentación (00) se proyecta: no hace falta imprimirla. Si no hay proyector, imprime una copia por grupo.",
       "Escala: al 100 % («tamaño real»), sin «ajustar a la página». A doble cara por el borde largo, salvo la comprobación individual (32), que es una hoja.",
-      "Color: recomendable en los dosieres (fotogramas y pruebas forenses); el resto, en blanco y negro.",
+      "Se imprime por grupos: el dosier, el sobre (30) y el tablero (31) van una copia por grupo. Cada grupo nombra a un custodio, que se lleva el dosier a casa y lo trae a la clase de cierre. Solo van por estudiante las hojas que se trabajan a solas: la ficha de cada sospechoso y la comprobación individual (32).",
+      "Blanco y negro. Ninguna prueba depende del color: las medidas de los fotogramas están en las tablas del dosier. El color en los fotogramas es opcional.",
     ], [
       "Print everything from the same generation: the dossiers, cards, envelope and solutions of one generation agree with each other. If you change the configuration, print everything again.",
       "The presentation (00) is projected: there is no need to print it. Without a projector, print one copy per group.",
       "Scale: 100% (\"actual size\"), without \"fit to page\". Double-sided along the long edge, except the individual check (32), which is a single sheet.",
-      "Colour: advisable for the dossiers (stills and forensic exhibits); the rest, black and white.",
+      "Print by group: the dossier, the envelope (30) and the board (31) go one copy per group. Each group names a keeper, who takes the dossier home and brings it to the closing class. Only the sheets worked on alone go one per student: each suspect's card and the individual check (32).",
+      "Black and white. No exhibit depends on colour: the measurements in the stills are in the dossier's tables. Colour for the stills is optional.",
     ]));
     w.heading(t("2. Documento a documento", "2. Document by document"), { keep: 40 });
     const rows = [];
     P.docs.filter((d) => d.print).forEach((d) => rows.push([`${d.n} ${d.title}`, pages(d.id), d.print.who, d.print.copies, d.print.how, d.print.when]));
     w.table([t("Documento", "Document"), t("Págs.", "Pages"), t("Quién lo recibe", "Who receives it"), t("Copias", "Copies"), t("Cómo se imprime", "How to print"), t("Cuándo", "When")],
       rows, [33, 11, 30, 27, 42, 31], { zebra: true });
-    const copies = P.docs.filter((d) => d.print && d.count).map((d) => d.count * Number(pages(d.id) || 0));
-    w.paragraph(t(`En total, sin la presentación ni el material docente: unas ${Math.ceil(copies.reduce((a, b) => a + b, 0) / 2)} hojas a doble cara.`, `In total, without the presentation or the teacher's material: about ${Math.ceil(copies.reduce((a, b) => a + b, 0) / 2)} double-sided sheets.`), { size: 9.5, italic: true });
+    const sheets = P.docs.filter((d) => d.print && d.count).reduce((s, d) => s + d.count * Number(pages(d.id) || 0), 0);
+    if (sheets) w.paragraph(t(`En total, sin la presentación ni el material docente: ${sheets} páginas, unas ${Math.ceil(sheets / 2)} hojas a doble cara (${(sheets / Math.max(1, room.students)).toFixed(1).replace(".", ",")} páginas por estudiante).`, `In total, without the presentation or the teacher's material: ${sheets} pages, about ${Math.ceil(sheets / 2)} double-sided sheets (${(sheets / Math.max(1, room.students)).toFixed(1)} pages per student).`), { size: 9.5, italic: true });
     w.heading(t("3. Los paquetes de la web", "3. The packets on the website"), { keep: 30 });
     w.paragraph(t("La pestaña «Paquetes por rol» reúne los documentos en un PDF por destinatario. Imprimir por paquetes da el mismo resultado que imprimir los documentos uno a uno; la comprobación individual (32) se imprime aparte.",
       "The \"Role packets\" tab gathers the documents into one PDF per recipient. Printing by packet gives the same result as printing the documents one by one; the individual check (32) is printed separately."));
@@ -85,25 +87,27 @@
       [44, 32, 12, 92], { zebra: true });
     w.heading(t("4. Reparto paso a paso", "4. Hand-outs step by step"), { keep: 30 });
     w.bullets(t([
-      "Antes del lanzamiento. Imprime los dosieres, las fichas, los sobres, los tableros y las comprobaciones individuales con las copias de la tabla, y el paquete docente. Mete cada ficha en un sobre cerrado con el nombre del personaje por fuera, y cierra los sobres del documento 30.",
-      "Lanzamiento, al final de una clase. Proyecta la presentación (00). En la diapositiva «Los grupos», forma los grupos y reparte: a cada estudiante, el dosier de su grupo; a cada sospechoso, su sobre.",
-      "En casa. Cada grupo trabaja su episodio; los sospechosos preparan su ficha.",
-      "Clase de cierre. Después de la puesta en común en la sala de montaje, entrega a cada grupo un sobre (30) y un tablero (31). Ten a mano el control de interrogatorios (93). Al final, la comprobación individual (32), a cada estudiante.",
+      "Antes del lanzamiento. Imprime con las copias de la tabla: un dosier, un sobre (30) y un tablero (31) por grupo, una ficha por sospechoso y una comprobación individual por estudiante, más una copia de reserva de cada documento. Mete cada ficha en un sobre cerrado con el nombre del personaje por fuera, y cierra los sobres del documento 30.",
+      "Lanzamiento, al final de una clase. Proyecta la presentación (00). En la diapositiva «Los grupos», forma los grupos y reparte: a cada grupo, su dosier, que se lleva el custodio que el grupo nombre; a cada sospechoso (o pareja), su sobre.",
+      "En casa. Cada grupo trabaja su episodio en común, en persona o a distancia; para que todos lo consulten, el grupo puede fotografiar las páginas del dosier (es reservado: no se cuelga en el aula virtual). Los sospechosos preparan su ficha. El custodio trae el dosier completo a la clase de cierre.",
+      "Clase de cierre. Después de la puesta en común en la sala de montaje, entrega a cada grupo un sobre (30) y un tablero (31); el grupo entrega un solo tablero completo. Ten a mano el control de interrogatorios (93). Al final, la comprobación individual (32), a cada estudiante; también se puede proyectar y responder en una hoja en blanco.",
       "La guía docente, el solucionario, la resolución y el control no salen de tus manos.",
     ], [
-      "Before the launch. Print the dossiers, cards, envelopes, boards and individual checks with the copies in the table, and the teacher packet. Put each card in a sealed envelope with the character's name outside, and seal the envelopes of document 30.",
-      "Launch, at the end of a class. Project the presentation (00). On the slide \"The groups\", form the groups and hand out: to each student, their group's dossier; to each suspect, their envelope.",
-      "At home. Each group works on its episode; the suspects prepare their card.",
-      "Closing class. After the pooling in the editing room, give each group an envelope (30) and a board (31). Keep the interview control (93) at hand. At the end, the individual check (32), to every student.",
+      "Before the launch. Print with the copies in the table: one dossier, one envelope (30) and one board (31) per group, one card per suspect and one individual check per student, plus one spare copy of each document. Put each card in a sealed envelope with the character's name outside, and seal the envelopes of document 30.",
+      "Launch, at the end of a class. Project the presentation (00). On the slide \"The groups\", form the groups and hand out: to each group, its dossier, which goes home with the keeper the group names; to each suspect (or pair), their envelope.",
+      "At home. Each group works on its episode together, in person or remotely; so that everyone can consult it, the group can photograph the dossier's pages (it is restricted: it is not posted on the virtual classroom). The suspects prepare their card. The keeper brings the completed dossier to the closing class.",
+      "Closing class. After the pooling in the editing room, give each group an envelope (30) and a board (31); the group hands in a single completed board. Keep the interview control (93) at hand. At the end, the individual check (32), to every student; it can also be projected and answered on a blank sheet.",
       "The teacher guide, the solutions, the resolution and the control stay with you.",
     ]), true);
     w.heading(t("5. Material adicional", "5. Additional material"), { keep: 24 });
     w.bullets(t([
-      `Sobres: ${room.pairs ? 10 : 5} para las fichas y ${room.groups.length} para el documento 30.`,
+      `Sobres: 5 para las fichas y ${room.groups.length} para el documento 30, uno por grupo.`,
+      "Reservas: una copia de cada documento, no una por grupo.",
       "Proyector y un ordenador con la sala de montaje web, para la presentación y la puesta en común. El tráiler oficial se puede descargar ya renderizado desde el configurador, por si falla algo.",
       "Cinco sillas al frente para los sospechosos.",
     ], [
-      `Envelopes: ${room.pairs ? 10 : 5} for the cards and ${room.groups.length} for document 30.`,
+      `Envelopes: 5 for the cards and ${room.groups.length} for document 30, one per group.`,
+      "Spares: one copy of each document, not one per group.",
       "A projector and a computer with the web editing room, for the presentation and the pooling. The official trailer can be downloaded already rendered from the configurator, in case something fails.",
       "Five chairs at the front for the suspects.",
     ]));
@@ -132,27 +136,27 @@
     w.table([t("Momento", "When"), t("Minutos", "Minutes"), t("Qué ocurre", "What happens")], t([
       ["Lanzamiento, al final de una clase", "3", "Diagnóstico individual (dos preguntas)."],
       ["", "8", "Presentación proyectada (documento 00): la filtración, el encargo del inspector jefe, la serie y sus episodios."],
-      ["", "4", "Los grupos y los sospechosos (diapositiva «Los grupos»). Cada grupo recibe su dosier; cada sospechoso, su ficha en sobre cerrado."],
+      ["", "4", "Los grupos y los sospechosos (diapositiva «Los grupos»). Cada grupo recibe un dosier, que custodia uno de sus miembros; cada sospechoso, su ficha en sobre cerrado."],
       ["", "3", "Recordatorio: término, suma parcial y serie (diapositiva)."],
-      ["En casa", "45–60", "Cada grupo trabaja su episodio: la prueba forense, los ejercicios, los valores de su plano del tráiler y dos preguntas. Los sospechosos preparan su ficha."],
+      ["En casa", "45–60", "Cada grupo trabaja su episodio en común, en persona o a distancia: la prueba forense, los ejercicios, los valores de su plano del tráiler y dos preguntas. Los sospechosos preparan su ficha."],
       ["Clase de cierre", "12", "Puesta en común en la sala de montaje: cada grupo dice su hallazgo e introduce su plano; se ve el tráiler de la clase."],
       ["", "5", "Apertura del sobre (documento 30), uno por grupo, con el tablero y la acusación (31)."],
       ["", "15", "Interrogatorios: los sospechosos al frente; tres rondas, una pregunta por grupo y ronda."],
       ["", "10", "Tablero de evidencias y acusación."],
       ["", "10", "Lectura de las acusaciones; cuando una presenta la hora correcta del render con el exponente o la sesión borrada, el culpable lee su declaración. El final de ZENO."],
-      ["", "5", "Comprobación individual (documento 32); puede quedar para casa."],
+      ["", "5", "Comprobación individual (documento 32), en papel o proyectada y respondida en una hoja en blanco; puede quedar para casa."],
     ], [
       ["Launch, at the end of a class", "3", "Individual entry check (two questions)."],
       ["", "8", "Projected presentation (document 00): the leak, the Chief Inspector's request, the show and its episodes."],
-      ["", "4", "The groups and the suspects (slide \"The groups\"). Each group gets its dossier; each suspect, their card in a sealed envelope."],
+      ["", "4", "The groups and the suspects (slide \"The groups\"). Each group gets one dossier, kept by one of its members; each suspect, their card in a sealed envelope."],
       ["", "3", "Reminder: term, partial sum and series (slide)."],
-      ["At home", "45–60", "Each group works on its episode: the forensic exhibit, the exercises, the values of its trailer shot and two questions. The suspects prepare their card."],
+      ["At home", "45–60", "Each group works on its episode together, in person or remotely: the forensic exhibit, the exercises, the values of its trailer shot and two questions. The suspects prepare their card."],
       ["Closing class", "12", "Pooling in the editing room: each group states its finding and enters its shot; the class trailer is played."],
       ["", "5", "Opening of the envelope (document 30), one per group, with the board and the accusation (31)."],
       ["", "15", "Interviews: the suspects at the front; three rounds, one question per group and round."],
       ["", "10", "Evidence board and accusation."],
       ["", "10", "Reading of the accusations; when one presents the correct render time with the exponent or the deleted session, the culprit reads the final statement. The ZENO finale."],
-      ["", "5", "Individual check (document 32); it can be left for home."],
+      ["", "5", "Individual check (document 32), on paper or projected and answered on a blank sheet; it can be left for home."],
     ]), [34, 16, 130], { tight: true });
     w.paragraph(t("Qué imprimir, cómo, cuántas copias y cuándo se entrega cada documento: «Guía de impresión y reparto», que acompaña a esta generación.", "What to print, how, how many copies and when each document is handed out: the “Printing and distribution guide” that comes with this generation."), { italic: true, size: 9.5 });
     w.heading(t("Lo que puede oír", "What you may hear"));

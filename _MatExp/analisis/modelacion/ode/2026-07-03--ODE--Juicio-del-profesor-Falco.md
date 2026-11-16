@@ -24,9 +24,9 @@ El profesor de la asignatura aparece muerto en su aula poco después de terminar
 
 El caso sigue el formato de todos los Calculus Cases: se lanza al final de una clase, se prepara en clase y en casa y el juicio se celebra en la clase siguiente.
 
-1. **Lanzamiento, al final de una clase (15–20 min).** Proyectas la presentación: la historia, el hallazgo, la pregunta para el tribunal, los papeles y su reparto en tu clase. Cada estudiante recibe el paquete de su papel; los tres sospechosos, en sobre cerrado.
-2. **Preparación, en clase y en casa (30–45 min).** Cada papel prepara su intervención solo con sus documentos: el médico forense y la Fiscalía, el cálculo de la hora de la muerte; la conserje, sus registros; cada sospechoso, su versión. La hora estimada de la muerte solo la conocen el médico forense, la Fiscalía y el juez; el jurado, la conserje y los sospechosos la descubren en el juicio.
-3. **El juicio, en la clase siguiente (60 min).** Sin puesta en común previa: apertura, informe forense con una pausa en la que todo el tribunal comprueba el cálculo, declaraciones de la conserje y de los sospechosos, alegato final, veredicto escrito del jurado y cierre.
+1. **Lanzamiento, al final de una clase (15–20 min).** Proyectas la presentación: la historia, el hallazgo, la pregunta para el tribunal, los papeles y su reparto en tu clase. Se imprime por grupos: un paquete por papel y tribunal. El juez, la conserje y cada sospechoso reciben el suyo (los sospechosos, en sobre cerrado); la Fiscalía, los médicos forenses y el jurado son equipos y comparten uno, que guarda uno de sus miembros.
+2. **Preparación, en clase y en casa (30–45 min).** Cada papel prepara su intervención solo con sus documentos, y los equipos la preparan juntos: el médico forense y la Fiscalía, el cálculo de la hora de la muerte; la conserje, sus registros; cada sospechoso, su versión. La hora estimada de la muerte solo la conocen el médico forense, la Fiscalía y el juez; el jurado, la conserje y los sospechosos la descubren en el juicio.
+3. **El juicio, en la clase siguiente (60 min).** Sin puesta en común previa: apertura, informe forense con una pausa en la que todo el tribunal comprueba el cálculo, declaraciones de la conserje y de los sospechosos, alegato final, veredicto escrito del jurado y cierre, con una comprobación individual que se proyecta y se responde en una hoja en blanco.
 
 $$
 \frac{dT}{dt}=-k\,\bigl(T-T_a\bigr)\qquad\Longrightarrow\qquad T(t)=T_a+A\,e^{-kt}
@@ -38,7 +38,7 @@ $$
 
 ## Generador de materiales
 
-El configurador te guía en cuatro pasos. Lo único imprescindible es el número de estudiantes: con él, la web reparte los papeles, decide si hace falta más de un tribunal y calcula cuántas copias exactas hay que imprimir. Todo lo demás tiene ya un valor recomendado.
+El configurador te guía en cuatro pasos. Lo único imprescindible es el número de estudiantes: con él, la web reparte los papeles, decide si hace falta más de un tribunal y calcula cuántas copias exactas hay que imprimir: una por papel y tribunal, no una por estudiante. Todo lo demás tiene ya un valor recomendado.
 
 <section class="cc-case trial-generator" data-lang="es" aria-label="Generador del juicio del profesor">
   <section class="cc-workspace">
@@ -46,7 +46,7 @@ El configurador te guía en cuatro pasos. Lo único imprescindible es el número
       <h2>Configura el caso</h2>
       <section class="cc-step" data-cc-step-title="Tu clase">
         <h3>1. Tu clase</h3>
-        <p class="cc-step-help">¿Cuántos estudiantes tienes? Cada estudiante tiene un papel: juez, Fiscalía, médico forense, conserje, uno de los tres sospechosos o miembro del jurado popular. Hasta 20 estudiantes se celebra un solo juicio; con más, la web forma varios tribunales de 10 a 16 que juzgan el mismo caso a la vez.</p>
+        <p class="cc-step-help">¿Cuántos estudiantes tienes? Cada estudiante tiene un papel: juez, Fiscalía, médico forense, conserje, uno de los tres sospechosos o miembro del jurado popular. Hasta 20 estudiantes se celebra un solo juicio; con más, la web forma varios tribunales de 10 a 16 que juzgan el mismo caso a la vez. Se imprime un paquete por papel y tribunal: los equipos (Fiscalía, médicos forenses, jurado) comparten el suyo.</p>
         <label>Número de estudiantes
           <input id="trial-students" name="students" type="number" min="9" max="72" step="1" value="24">
         </label>
@@ -138,7 +138,7 @@ El configurador te guía en cuatro pasos. Lo único imprescindible es el número
 
   <section id="downloads-panel" class="cc-panel cc-documents cc-hidden" aria-labelledby="downloads-title">
     <h2 id="downloads-title">Documentos de la actividad</h2>
-    <p class="cc-download-note">Empieza por la <strong>guía de impresión y reparto</strong>: dice qué imprimir, cómo, cuántas copias y cuándo se entrega cada documento. La pestaña de paquetes tiene un PDF por papel; la de documentos separados, cada pieza por separado, empezando por la presentación (00). La solución docente, el paquete docente y el PDF completo no deben circular. En cada pestaña, la fila roja descarga un ZIP con todo su contenido; los iconos permiten ver o descargar cada archivo.</p>
+    <p class="cc-download-note">Empieza por la <strong>guía de impresión y reparto</strong>: dice qué imprimir, cómo, cuántas copias y cuándo se entrega cada documento. La pestaña de paquetes tiene un PDF por papel, que se imprime una vez por papel y tribunal (los equipos comparten el suyo); la de documentos separados, cada pieza por separado, empezando por la presentación (00). La solución docente, el paquete docente y el PDF completo no deben circular. En cada pestaña, la fila roja descarga un ZIP con todo su contenido; los iconos permiten ver o descargar cada archivo.</p>
     <div class="cc-tabs" role="tablist" aria-label="Tipos de documentos">
       <button id="tab-bundles" class="cc-tab-button" type="button" role="tab" aria-selected="true" aria-controls="panel-bundles" data-cc-tab-target="panel-bundles">Paquetes por rol</button>
       <button id="tab-separate" class="cc-tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-separate" data-cc-tab-target="panel-separate">Documentos separados</button>
@@ -168,4 +168,4 @@ La estimación depende de supuestos que conviene decir en voz alta: la temperatu
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/cc-wizard.js?v=20261016c"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/cc-projector.js?v=20261016b"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/analisis/modelacion/ode/juicio-profesor-falco/murder-generator.js?v=20261017a"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/analisis/modelacion/ode/juicio-profesor-falco/murder-generator.js?v=20261117"></script>

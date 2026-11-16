@@ -26,7 +26,7 @@ Nobody on the committee holds all the information. The **topography** specialist
 
 The case follows the format of every Calculus Case:
 
-1. **Launch, at the end of a class (18 min).** You project the presentation: the storm, what the unit needs, the units of the case's three quantities and the class's committees. Every student receives Sheet A, the common one, and the sheet of their specialty.
+1. **Launch, at the end of a class (18 min).** You project the presentation: the storm, what the unit needs, the units of the case's three quantities and the class's committees. Each committee receives one Sheet A, the common one, kept by a custodian the committee names, and each specialist receives the sheet of their specialty.
 2. **At home (45–60 min).** Each specialist solves their sheet: the initial volume, the inflow and the formula for the volume, or the town's limit and the precedent.
 3. **Closing class (55 min).** Each committee meets, decides and signs a recommendation; a public hearing with a last-minute warning, a formalization and an individual check follow.
 
@@ -36,7 +36,7 @@ $$
 
 ## Materials generator
 
-The configurator guides you in four steps. The only thing you must enter is the number of students: from it, the website forms the committees of three specialists and works out how many copies of each sheet to print. Everything else already has a recommended value, the same as in the book.
+The configurator guides you in four steps. The only thing you must enter is the number of students: from it, the website forms the committees of three specialists and works out how many copies of each sheet to print: Sheet A, one per committee; each specialty sheet, one per specialist; and the individual check, one per student. Everything else already has a recommended value, the same as in the book.
 
 <section class="cc-case dam-case" data-case="dam" data-lang="en" aria-label="Generator for the case The Dam">
   <section class="cc-workspace">
@@ -91,7 +91,7 @@ The configurator guides you in four steps. The only thing you must enter is the 
 
   <section id="dam-documents" class="cc-panel cc-documents cc-hidden" aria-labelledby="dam-documents-title">
     <h2 id="dam-documents-title">Activity documents</h2>
-    <p class="cc-download-note">Start with the <strong>printing and distribution guide</strong>: it says what to print, how, how many copies and when each document is handed out. The teacher packet contains the solution and must not circulate. In each tab, the red row downloads a ZIP with all its content; the icons let you view or download each file.</p>
+    <p class="cc-download-note">Start with the <strong>printing and distribution guide</strong>: it says what to print, how, how many copies and when each document is handed out, and below its table it counts the pages to print. Printing is by committee: Sheet A, one per committee; only the specialty sheets and the individual check go one per student. The teacher packet contains the solution and must not circulate. In each tab, the red row downloads a ZIP with all its content; the icons let you view or download each file.</p>
     <div class="cc-tabs" role="tablist" aria-label="Document types">
       <button class="cc-tab-button" type="button" role="tab" aria-selected="true" aria-controls="dam-panel-bundles" data-cc-tab-target="dam-panel-bundles">Role packets</button>
       <button class="cc-tab-button" type="button" role="tab" aria-selected="false" aria-controls="dam-panel-separate" data-cc-tab-target="dam-panel-separate">Separate documents</button>
@@ -124,7 +124,7 @@ The decision is correct for two reasons worth keeping apart. The first is a chec
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/cc-projector.js?v=20261016a"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-fonts.js?v=20261016a"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-tex.js?v=20261017a"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-pdf.js?v=20261017a"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-pdf.js?v=20261117a"></script>
 <script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-slides.js?v=20261016a"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-generator.js?v=20261017a"></script>
-<script src="{{ site.baseurl }}/assets/MatExp/analisis/integrales/presa/dam.js?v=20261017a"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/calculus-cases/kit/cc-generator.js?v=20261117"></script>
+<script src="{{ site.baseurl }}/assets/MatExp/analisis/integrales/presa/dam.js?v=20261117"></script>
